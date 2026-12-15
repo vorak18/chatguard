@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Conventional Commits subject, short body, no tool attribution.
+set -euo pipefail
+
+msg_file="$1"
+msg="$(grep -v '^#' "$msg_file" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')"
+subject="$(printf '%s\n' "$msg" | head -n1)"
+body="$(printf '%s\n' "$msg" | tail -n +2 | grep -v '^[[:space:]]*$' || true)"
+
+fail() { echo "commit-msg: $1" >&2; echo "  subject: $subject" >&2; exit 1; }
+
+case "$subject" in
+  "Merge "*|"Revert \""*) exit 0 ;;
+esac
+
+if ! printf '%s' "$subject" | grep -Eq '^(feat|fix|test|refactor|perf|docs|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: [a-z0-9].*$'; then
+  fail "subject must be '<type>(<scope>): <imperative summary>' in lower case"
+fi
+if [ "${#subject}" -gt 72 ]; then
+  fail "subject is ${#subject} chars, limit 72"
+fi
+if [ -n "$body" ] && [ "$(printf '%s\n' "$body" | wc -l)" -gt 3 ]; then
+  fail "body is longer than 3 lines; keep the why short"
+fi
+if printf '%s\n' "$msg" | grep -Eiq 'co-authored-by|generated (with|by)|\bclaude\b|anthropic|chatgpt|openai|copilot|\bgemini\b|\bllm\b|\bai\b|\bgpt\b'; then
+  fail "message mentions tool attribution or AI"
+fi
+if printf '%s\n' "$msg" | LC_ALL=C grep -q $'\xf0\x9f'; then
+  fail "message contains emoji"
+fi

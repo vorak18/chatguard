@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatguard.local/api/moderation.schema.json",
+  "title": "ChatGuard HTTP API v1",
+  "description": "POST /v1/moderate. Errors: 400 malformed body or schema violation, 413 text over limits.max_text_bytes, 503 not ready. A model failure is not an HTTP error: the response carries degraded=true and the channel fallback decision.",
+  "$defs": {
+    "channel": {
+      "enum": [
+        "ic",
+        "ooc",
+        "rp_command"
+      ]
+    },
+    "label": {
+      "enum": [
+        "obscenity",
+        "insult",
+        "threat"
+      ]
+    },
+    "probability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "player_id",
+        "text"
+      ],
+      "properties": {
+        "message_id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "player_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "server_id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Raw chat line including the command prefix, e.g. \"/me draws a gun\". Byte limit is enforced by the service (limits.max_text_bytes in policy.yaml)."
+        },
+        "channel_hint": {
+          "$ref": "#/$defs/channel",
+          "description": "Set when the game server knows the channel without a prefix. A recognised command prefix in text takes precedence."
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "label_threshold",
+            "profanity",
+            "serial_toxicity",
+            "ml_unavailable"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "score": {
+          "$ref": "#/$defs/probability"
+        },
+        "threshold": {
+          "$ref": "#/$defs/probability"
+        },
+        "toxic_events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matches": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of profane tokens found; the tokens themselves are visible in normalized_text."
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "admin_alert",
+        "channel",
+        "reasons",
+        "degraded",
+        "policy_version"
+      ],
+      "properties": {
+        "message_id": {
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "allow",
+            "block"
+          ]
+        },
+        "admin_alert": {
+          "type": "boolean",
+          "description": "Deliver silently to online admins. Set for IC threats, IC sexual-violence content and serial toxicity. Never implies a mute."
+        },
+        "channel": {
+          "$ref": "#/$defs/channel"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reason"
+          }
+        },
+        "scores": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "obscenity",
+                "insult",
+                "threat"
+              ],
+              "properties": {
+                "obscenity": {
+                  "$ref": "#/$defs/probability"
+                },
+                "insult": {
+                  "$ref": "#/$defs/probability"
+                },
+                "threat": {
+                  "$ref": "#/$defs/probability"
+                }
+              }
+            }
+          ]
+        },
+        "normalized_text": {
+          "type": "string"
+        },
+        "degraded": {
+          "type": "boolean"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "policy_version": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

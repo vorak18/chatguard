@@ -1,0 +1,493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatguard.local/benchmarks/report.schema.json",
+  "title": "ChatGuard benchmark report v1",
+  "description": "One file per benchmark run in benchmarks/results/. Every number is measured by the run that wrote the file; plots and README tables are generated from these files only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "git_commit",
+    "git_dirty",
+    "environment",
+    "dataset",
+    "models",
+    "policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "git_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "git_dirty": {
+      "type": "boolean",
+      "description": "Reports with git_dirty=true must not be used in README."
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "cpu",
+        "cpu_cores",
+        "ram_gb",
+        "go_version",
+        "python_version"
+      ],
+      "properties": {
+        "os": {
+          "type": "string"
+        },
+        "cpu": {
+          "type": "string"
+        },
+        "cpu_cores": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ram_gb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gpu": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "go_version": {
+          "type": "string"
+        },
+        "python_version": {
+          "type": "string"
+        },
+        "inference_backend": {
+          "enum": [
+            "onnx",
+            "torch",
+            "tfidf"
+          ]
+        },
+        "in_docker": {
+          "type": "boolean"
+        }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "test_split_sha256",
+        "adversarial_manifest_sha256",
+        "seed",
+        "n_toxic",
+        "n_normal"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "test_split_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "adversarial_manifest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "n_toxic": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_normal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model_id",
+          "family",
+          "normalizer_version"
+        ],
+        "properties": {
+          "model_id": {
+            "type": "string"
+          },
+          "family": {
+            "enum": [
+              "tfidf_linear",
+              "rubert_tiny2"
+            ]
+          },
+          "normalizer_version": {
+            "type": "string"
+          },
+          "params": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "test_metrics": {
+            "$ref": "#/$defs/metrics"
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "calibration_source",
+        "profile"
+      ],
+      "properties": {
+        "policy_version": {
+          "type": "string"
+        },
+        "calibration_source": {
+          "type": "string",
+          "not": {
+            "const": "uncalibrated"
+          }
+        },
+        "profile": {
+          "enum": [
+            "ic",
+            "ooc",
+            "rp_command"
+          ],
+          "description": "Channel whose thresholds define recall/FPR in the quality section."
+        }
+      }
+    },
+    "deobfuscator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "restoration_rate",
+        "clean_change_rate",
+        "n_clean"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "restoration_rate": {
+          "$ref": "#/$defs/rate",
+          "description": "Share of obfuscated toxic messages whose normalized form equals the normalized clean original."
+        },
+        "clean_change_rate": {
+          "$ref": "#/$defs/rate",
+          "description": "Share of clean NORMAL messages changed beyond lower(NFKC(x))."
+        },
+        "n_clean": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_family": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/rate"
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model_id",
+          "condition",
+          "family",
+          "n_toxic",
+          "n_normal",
+          "metrics"
+        ],
+        "properties": {
+          "model_id": {
+            "type": "string"
+          },
+          "condition": {
+            "enum": [
+              "clean",
+              "obfuscated_raw",
+              "obfuscated_deobf"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "description": "Perturbation family, or \"all\"."
+          },
+          "n_toxic": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_normal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "metrics": {
+            "$ref": "#/$defs/metrics"
+          }
+        }
+      }
+    },
+    "load": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario",
+          "target_rps",
+          "achieved_rps",
+          "duration_s",
+          "warmup_s",
+          "requests",
+          "errors",
+          "shed",
+          "latency_ms"
+        ],
+        "properties": {
+          "scenario": {
+            "enum": [
+              "ml_grpc_direct",
+              "service_http"
+            ]
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "target_rps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "achieved_rps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "warmup_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Requests answered with a degraded fallback because the ML queue was full or the breaker was open."
+          },
+          "mean_batch_size": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "latency_ms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "p50",
+              "p90",
+              "p99",
+              "p999",
+              "max"
+            ],
+            "properties": {
+              "p50": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p90": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p99": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p999": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "profanity": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Robustness of the profanity lexicon to obfuscation. The dataset has no profanity labels: the reference set is test messages where the lexicon finds profanity in the clean text, so this measures robustness to obfuscation, not lexicon recall.",
+      "required": [
+        "n_reference",
+        "detected_obfuscated_raw",
+        "detected_obfuscated_deobf",
+        "n_clean_corpus",
+        "false_positive_rate_clean"
+      ],
+      "properties": {
+        "n_reference": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detected_obfuscated_raw": {
+          "$ref": "#/$defs/rate"
+        },
+        "detected_obfuscated_deobf": {
+          "$ref": "#/$defs/rate"
+        },
+        "n_clean_corpus": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_positive_rate_clean": {
+          "$ref": "#/$defs/rate"
+        },
+        "by_family": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "raw",
+              "deobf"
+            ],
+            "properties": {
+              "raw": {
+                "$ref": "#/$defs/rate"
+              },
+              "deobf": {
+                "$ref": "#/$defs/rate"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "per_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "obscenity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "insult": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threat": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pr_auc": {
+          "$ref": "#/$defs/per_label"
+        },
+        "pr_auc_macro": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "f1_macro": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "recall_at_fpr_1pct": {
+          "$ref": "#/$defs/per_label"
+        },
+        "recall_at_fpr_5pct": {
+          "$ref": "#/$defs/per_label"
+        },
+        "recall_at_policy": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Any toxic label over the profile threshold, counted against toxic ground truth."
+        },
+        "fpr_at_policy": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

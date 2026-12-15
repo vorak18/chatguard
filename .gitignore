@@ -1,0 +1,42 @@
+# Data, models, run outputs
+/var/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Go
+/bin/
+*.test
+*.out
+coverage.*
+
+# Weights and datasets anywhere in the tree
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.joblib
+*.pkl
+*.ckpt
+*.parquet
+*.csv
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+kaggle.json
+
+# Local tool state
+.claude/state/
+.claude/settings.local.json
+.idea/
+.vscode/

@@ -1,0 +1,58 @@
+# Thresholds are probabilities from ToxicityClassifier: p >= threshold counts as the label.
+# The numbers below are starting points for development only. ml/eval/calibrate.py
+# rewrites the thresholds and the calibration block from the validation split;
+# the benchmark refuses to run while calibration.source is "uncalibrated".
+# Business rules are enforced by policy.Validate, not by this file.
+version: 1
+
+calibration:
+  source: uncalibrated
+  model_id: ""
+  val_split_sha256: ""
+  targets:
+    rp_command: { fpr: 0.05 }
+    ooc: { fpr: 0.01 }
+    ic: { fpr: 0.005 }
+    escalation: { fpr: 0.01 }
+
+limits:
+  max_text_bytes: 1024
+
+channels:
+  rp_command:
+    prefixes: ["/me", "/do", "/try", "/todo"]
+    thresholds: { obscenity: 0.30, insult: 0.30, threat: 0.30 }
+    on_toxic: block
+    on_ml_unavailable: block
+    profanity: block
+
+  ooc:
+    prefixes: ["/b", "/vr", "/ad"]
+    thresholds: { obscenity: 0.50, insult: 0.50, threat: 0.50 }
+    on_toxic: block
+    on_ml_unavailable: allow_degraded
+    profanity: block
+
+  # OBSCENITY in OK.ru means sexual violence, not swearing; swearing is the
+  # profanity lexicon and is allowed in character speech.
+  ic:
+    thresholds: { obscenity: 0.80, threat: 0.85 }
+    on_toxic: alert
+    on_ml_unavailable: allow_degraded
+    profanity: allow
+
+# Unknown slash commands are treated as OOC: stricter than IC, and an unknown
+# command is not character speech.
+unknown_command_channel: ooc
+
+escalation:
+  thresholds: { insult: 0.50, threat: 0.50, obscenity: 0.50 }
+  horizon: 10m
+  toxic_events: 4
+  action: alert
+
+window:
+  max_events_per_player: 32
+  max_players: 200000
+  shards: 64
+  sweep_interval: 1m

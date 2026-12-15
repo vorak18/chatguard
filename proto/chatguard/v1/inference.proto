@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package chatguard.v1;
+
+// go_package is set by buf managed mode (buf.gen.yaml), so the module path
+// lives in one place.
+
+// ToxicityClassifier scores chat messages that were already normalized by the
+// Go deobfuscator. The model is trained on the same normalizer output, so the
+// caller must check ModelInfo.normalizer_version before sending traffic.
+//
+// Health checks use the standard grpc.health.v1.Health service.
+service ToxicityClassifier {
+  // Errors:
+  //   INVALID_ARGUMENT   empty batch, more than max_batch_size items, duplicate
+  //                      item ids, text longer than max_text_bytes or not UTF-8.
+  //   DEADLINE_EXCEEDED  the remaining deadline was shorter than the server's
+  //                      estimate for this batch; the model was not run.
+  //   RESOURCE_EXHAUSTED the server's batch queue is full; retrying immediately
+  //                      makes it worse, the client should shed load.
+  //   UNAVAILABLE        model not loaded yet.
+  rpc ClassifyBatch(ClassifyBatchRequest) returns (ClassifyBatchResponse);
+
+  rpc GetModelInfo(GetModelInfoRequest) returns (ModelInfo);
+}
+
+message ClassifyBatchRequest {
+  repeated Item items = 1;
+  // Empty selects the server default. Unknown ids fail with NOT_FOUND.
+  string model_id = 2;
+}
+
+message Item {
+  // Opaque to the server, unique within one request, echoed in Prediction.id.
+  string id = 1;
+  string text = 2;
+}
+
+message ClassifyBatchResponse {
+  // Same length and order as ClassifyBatchRequest.items.
+  repeated Prediction predictions = 1;
+  string model_id = 2;
+  // Time spent in the forward pass only, excluding queueing and serialization.
+  uint32 inference_micros = 3;
+}
+
+// Independent sigmoid outputs. The dataset is multi-label, so the values do not
+// sum to 1. NORMAL is not scored: a message is NORMAL when no toxic label
+// crosses the threshold of its channel.
+message Prediction {
+  string id = 1;
+  float obscenity = 2;
+  float insult = 3;
+  float threat = 4;
+}
+
+message GetModelInfoRequest {}
+
+enum ModelFamily {
+  MODEL_FAMILY_UNSPECIFIED = 0;
+  MODEL_FAMILY_TFIDF_LINEAR = 1;
+  MODEL_FAMILY_RUBERT_TINY2 = 2;
+}
+
+message ModelInfo {
+  string model_id = 1;
+  ModelFamily family = 2;
+  // deobfuscator.Version the training data was normalized with.
+  string normalizer_version = 3;
+  uint32 max_batch_size = 4;
+  uint32 max_text_bytes = 5;
+  // sha256 of the processed train split, from the data manifest.
+  string train_data_sha256 = 6;
+}
