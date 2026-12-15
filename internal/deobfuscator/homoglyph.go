@@ -22,6 +22,16 @@ var confusables = map[rune]rune{
 	'β': 'в', // beta
 }
 
+// mixedConfusables maps letters whose lowercase glyph alone resembles a
+// Cyrillic letter. They are trusted only next to Cyrillic letters in the same
+// word: a fully Latin "noob" or "none" is English.
+//
+// u is deliberately absent although "сuка" is a known spelling: the golden
+// case homo_unmapped_latin_letter_blocks_word requires "прuвет" to be kept.
+var mixedConfusables = map[rune]rune{
+	'n': 'п',
+}
+
 // leetCyrillic maps digits and symbols used as letters. They are replaced
 // only between two letters, so "3-й" and "50к" stay intact.
 var leetCyrillic = map[rune]rune{
@@ -80,7 +90,7 @@ func (n *Normalizer) mapHomoglyphs(rs []rune) bool {
 func (n *Normalizer) mapMixedWord(word []rune) bool {
 	mappable := false
 	for _, r := range word {
-		if _, ok := confusables[r]; ok {
+		if _, ok := mixedLetter(r); ok {
 			mappable = true
 			continue
 		}
@@ -97,7 +107,7 @@ func (n *Normalizer) mapMixedWord(word []rune) bool {
 
 	mapped := slices.Clone(word)
 	for i, r := range word {
-		if to, ok := confusables[r]; ok {
+		if to, ok := mixedLetter(r); ok {
 			mapped[i] = to
 			continue
 		}
@@ -133,4 +143,14 @@ func (n *Normalizer) mapForeignWord(word []rune) bool {
 		word[i] = confusables[r]
 	}
 	return true
+}
+
+// mixedLetter returns the Cyrillic letter that r stands for inside a word
+// that already contains Cyrillic.
+func mixedLetter(r rune) (rune, bool) {
+	if to, ok := confusables[r]; ok {
+		return to, true
+	}
+	to, ok := mixedConfusables[r]
+	return to, ok
 }
