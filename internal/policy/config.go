@@ -48,10 +48,10 @@ type Calibration struct {
 
 // CalibrationTargets are the false positive rates calibration aims for.
 type CalibrationTargets struct {
-	RPCommand CalibrationTarget `yaml:"rp_command"`
-	OOC       CalibrationTarget `yaml:"ooc"`
-	IC        CalibrationTarget `yaml:"ic"`
-	Escal     CalibrationTarget `yaml:"escalation"`
+	RPCommand  CalibrationTarget `yaml:"rp_command"`
+	OOC        CalibrationTarget `yaml:"ooc"`
+	IC         CalibrationTarget `yaml:"ic"`
+	Escalation CalibrationTarget `yaml:"escalation"`
 }
 
 // CalibrationTarget is the target of one threshold set.

@@ -77,8 +77,8 @@ const (
 	ReasonMLUnavailable  ReasonCode = "ml_unavailable"
 )
 
-// Reason explains one part of a decision. Label, Score and Threshold are set
-// for ReasonLabelThreshold; ToxicEvents and Window for ReasonSerialToxicity.
+// Reason explains one part of a decision. ReasonLabelThreshold carries Label,
+// Score and Threshold; ReasonSerialToxicity carries ToxicEvents and Window.
 type Reason struct {
 	Code        ReasonCode
 	Label       Label
