@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/vorak18/chatguard/internal/deobfuscator"
@@ -70,8 +71,8 @@ func loadCases(t testing.TB) []goldenCase {
 		}
 		cases = append(cases, c)
 	}
-	if len(cases) < 50 {
-		t.Fatalf("golden cases: got %d, want at least 50", len(cases))
+	if len(cases) < 150 {
+		t.Fatalf("golden cases: got %d, want at least 150", len(cases))
 	}
 	return cases
 }
@@ -79,8 +80,8 @@ func loadCases(t testing.TB) []goldenCase {
 func loadCleanCorpus(t testing.TB) []string {
 	t.Helper()
 	lines := goldenLines(t, "*.txt")
-	if len(lines) < 100 {
-		t.Fatalf("clean corpus: got %d lines, want at least 100 to resolve the 1%% threshold", len(lines))
+	if len(lines) < 400 {
+		t.Fatalf("clean corpus: got %d lines, want at least 400", len(lines))
 	}
 	return lines
 }
@@ -154,10 +155,62 @@ func TestCleanCorpusChangedShare(t *testing.T) {
 	}
 }
 
+// protectedTerms repeats the built-in list so that dropping a term from the
+// implementation fails a test.
+var protectedTerms = []string{
+	"dm", "pg", "sk", "tk", "rk", "mg", "cr", "kos", "db", "ic", "ooc", "rp",
+	"gps", "id", "pm", "hp", "fps", "ip", "pc", "ok", "vip", "www", "ems",
+	"lspd", "lssd", "fbi", "gta",
+}
+
+func words(s string) []string {
+	return strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+}
+
+func TestCleanCorpusKeepsProtectedTerms(t *testing.T) {
+	n := newNormalizer(t, deobfuscator.Options{})
+	lines := loadCleanCorpus(t)
+	for _, term := range protectedTerms {
+		seen := 0
+		for _, line := range lines {
+			if !slices.Contains(words(line), term) {
+				continue
+			}
+			seen++
+			if got := n.Normalize(line).Text; !slices.Contains(words(got), term) {
+				t.Errorf("Normalize(%q) = %q, lost protected term %q", line, got, term)
+			}
+		}
+		if seen == 0 {
+			t.Errorf("clean corpus has no line with protected term %q", term)
+		}
+	}
+}
+
+// TestGoldenCoversStagePairs keeps the case set honest: every stage and
+// every pair of stages has to be exercised by at least one case.
+func TestGoldenCoversStagePairs(t *testing.T) {
+	seen := make(map[[2]string]bool)
+	for _, c := range loadCases(t) {
+		for _, a := range c.Stages {
+			for _, b := range c.Stages {
+				seen[[2]string{a, b}] = true
+			}
+		}
+	}
+	names := []string{"nfkc", "invisible", "homoglyph", "join", "repeat"}
+	for i, a := range names {
+		for _, b := range names[i:] {
+			if !seen[[2]string{a, b}] {
+				t.Errorf("no golden case combines stages %s and %s", a, b)
+			}
+		}
+	}
+}
+
 func TestProtectedTermsSurvive(t *testing.T) {
 	n := newNormalizer(t, deobfuscator.Options{})
-	terms := []string{"dm", "pg", "sk", "tk", "rk", "mg", "cr", "kos", "db", "ic", "ooc", "rp", "gps", "id", "pm", "hp", "fps", "ems", "lspd", "fbi", "ok", "vip"}
-	for _, term := range terms {
+	for _, term := range protectedTerms {
 		for _, tmpl := range []string{"это был %s в центре", "%s, я так не договаривался", "ты что, %s? я же не нарушал"} {
 			in := strings.Replace(tmpl, "%s", term, 1)
 			if got := n.Normalize(in).Text; got != in {

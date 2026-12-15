@@ -1,0 +1,107 @@
+{"name": "x_nfkc_mixed_case_sentence", "in": "Привет, Офицер", "want": "привет, офицер", "stages": ["nfkc"]}
+{"name": "x_nfkc_fullwidth_latin", "in": "ｃｏｐ", "want": "cop", "stages": ["nfkc"]}
+{"name": "x_nfkc_fullwidth_digits", "in": "в １０:３０", "want": "в 10:30", "stages": ["nfkc"]}
+{"name": "x_nfkc_superscript", "in": "дом 120 м²", "want": "дом 120 м2", "stages": ["nfkc"]}
+{"name": "x_nfkc_ligature", "in": "ﬁx", "want": "fix", "stages": ["nfkc"]}
+{"name": "x_nfkc_roman_numeral", "in": "Ⅻ", "want": "xii", "stages": ["nfkc"]}
+{"name": "x_nfkc_math_bold_latin", "in": "𝐩𝐫𝐢𝐯𝐞𝐭", "want": "privet", "stages": ["nfkc"]}
+{"name": "x_nfkc_nbsp", "in": "100 $", "want": "100 $", "stages": ["nfkc"]}
+{"name": "x_nfkc_ellipsis", "in": "ну…", "want": "ну...", "stages": ["nfkc"]}
+{"name": "x_nfkc_alternating_case", "in": "ПоЛиЦиЯ", "want": "полиция", "stages": ["nfkc"]}
+{"name": "x_nfkc_math_bold_short_word", "in": "я 𝐜𝐨𝐩", "want": "я cop", "stages": ["nfkc"]}
+{"name": "x_nfkc_initials_not_joined", "in": "А. С. Пушкин", "want": "а. с. пушкин", "stages": ["nfkc"]}
+{"name": "x_inv_zwnj", "in": "пол‌иция", "want": "полиция", "stages": ["invisible"]}
+{"name": "x_inv_word_joiner_lead", "in": "⁠привет", "want": "привет", "stages": ["invisible"]}
+{"name": "x_inv_lrm_tail", "in": "привет‎", "want": "привет", "stages": ["invisible"]}
+{"name": "x_inv_rlm_middle", "in": "мы‏шь", "want": "мышь", "stages": ["invisible"]}
+{"name": "x_inv_braille_blank", "in": "п⠀ривет", "want": "привет", "stages": ["invisible"]}
+{"name": "x_inv_stacked_acute", "in": "п́́ока", "want": "пока", "stages": ["invisible"]}
+{"name": "x_inv_zwsp_every_letter", "in": "с​у​к​а", "want": "сука", "stages": ["invisible"]}
+{"name": "x_inv_mongolian_separator", "in": "при᠎вет", "want": "привет", "stages": ["invisible"]}
+{"name": "x_inv_halfwidth_hangul_filler", "in": "пﾠока", "want": "пока", "stages": ["nfkc", "invisible"]}
+{"name": "x_inv_tag_character", "in": "привет󠁁", "want": "привет", "stages": ["invisible"]}
+{"name": "x_inv_enclosing_circle", "in": "хорошо⃝", "want": "хорошо", "stages": ["invisible"]}
+{"name": "x_inv_zwsp_in_sentence", "in": "ты д​урак или как", "want": "ты дурак или как", "stages": ["invisible"]}
+{"name": "x_homo_latin_c_lead", "in": "cобака", "want": "собака", "stages": ["homoglyph"]}
+{"name": "x_homo_latin_x_lead", "in": "xорошо", "want": "хорошо", "stages": ["homoglyph"]}
+{"name": "x_homo_latin_k_lead", "in": "kот", "want": "кот", "stages": ["homoglyph"]}
+{"name": "x_homo_latin_m_lead", "in": "mама", "want": "мама", "stages": ["homoglyph"]}
+{"name": "x_homo_upper_latin_k", "in": "ТАKСИ", "want": "такси", "stages": ["nfkc", "homoglyph"]}
+{"name": "x_homo_upper_latin_h", "in": "HОЖ", "want": "нож", "stages": ["nfkc", "homoglyph"]}
+{"name": "x_homo_upper_latin_b", "in": "BОР", "want": "вор", "stages": ["nfkc", "homoglyph"]}
+{"name": "x_homo_upper_latin_y", "in": "YБЕЙ", "want": "убей", "stages": ["nfkc", "homoglyph"]}
+{"name": "x_homo_latin_y_lead", "in": "yбийца", "want": "убийца", "stages": ["homoglyph"]}
+{"name": "x_homo_greek_alpha", "in": "мαшина", "want": "машина", "stages": ["homoglyph"]}
+{"name": "x_homo_greek_rho_kappa", "in": "ρуκа", "want": "рука", "stages": ["homoglyph"]}
+{"name": "x_homo_two_zeros", "in": "м0л0ко", "want": "молоко", "stages": ["homoglyph"]}
+{"name": "x_homo_three_z", "in": "ко3ёл", "want": "козёл", "stages": ["homoglyph"]}
+{"name": "x_homo_six_between", "in": "ре6ята", "want": "ребята", "stages": ["homoglyph"]}
+{"name": "x_homo_leading_six_long_tail", "in": "6ыстро", "want": "быстро", "stages": ["homoglyph"]}
+{"name": "x_homo_leading_at", "in": "@нтон", "want": "антон", "stages": ["homoglyph"]}
+{"name": "x_homo_leading_dollar", "in": "$лужба", "want": "служба", "stages": ["homoglyph"]}
+{"name": "x_homo_zero_and_latin_c", "in": "c0бака", "want": "собака", "stages": ["homoglyph"]}
+{"name": "x_homo_latin_n_lead", "in": "nоезд", "want": "поезд", "stages": ["homoglyph"]}
+{"name": "x_homo_fully_latin_word_in_cyrillic_sentence", "in": "это XATA моя", "want": "это хата моя", "stages": ["nfkc", "homoglyph"]}
+{"name": "x_homo_command_body", "in": "/me пpивeт", "want": "/me привет", "stages": ["homoglyph"]}
+{"name": "x_homo_leading_leet_short_tail_kept", "in": "4ел пришёл", "want": "4ел пришёл", "stages": []}
+{"name": "x_homo_leading_zero_ok_kept", "in": "0к, понял", "want": "0к, понял", "stages": []}
+{"name": "x_homo_english_line_untouched", "in": "omg take care", "want": "omg take care", "stages": []}
+{"name": "x_homo_unmapped_latin_r_blocks_word", "in": "кrасный", "want": "кrасный", "stages": []}
+{"name": "x_homo_plate_kept", "in": "номер а123вс77", "want": "номер а123вс77", "stages": []}
+{"name": "x_homo_latin_plate_kept", "in": "номер 46EEK572 в розыске", "want": "номер 46eek572 в розыске", "stages": ["nfkc"]}
+{"name": "x_homo_money_kept", "in": "дам 50кк за дом", "want": "дам 50кк за дом", "stages": []}
+{"name": "x_homo_rifle_kept", "in": "у него ак47", "want": "у него ак47", "stages": []}
+{"name": "x_homo_time_kept", "in": "в 10:30 у мэрии", "want": "в 10:30 у мэрии", "stages": []}
+{"name": "x_homo_url_kept", "in": "смотри https://forum.example.com/threads/123", "want": "смотри https://forum.example.com/threads/123", "stages": []}
+{"name": "x_join_comma", "in": "п,р,и,в,е,т", "want": "привет", "stages": ["join"]}
+{"name": "x_join_slash", "in": "с/у/к/а", "want": "сука", "stages": ["join"]}
+{"name": "x_join_pipe", "in": "п|о|к|а", "want": "пока", "stages": ["join"]}
+{"name": "x_join_middle_dot", "in": "п·о·к·а", "want": "пока", "stages": ["join"]}
+{"name": "x_join_bullet", "in": "д•а•в•а•й", "want": "давай", "stages": ["join"]}
+{"name": "x_join_three_with_content_letter", "in": "к о т", "want": "кот", "stages": ["join"]}
+{"name": "x_join_three_ending_function_letters", "in": "у х о", "want": "ухо", "stages": ["join"]}
+{"name": "x_join_two_chains", "in": "с-у-к-а и б-л-я", "want": "сука и бля", "stages": ["join"]}
+{"name": "x_join_in_sentence_keeps_punct", "in": "ну ты и к-о-з-ё-л!", "want": "ну ты и козёл!", "stages": ["join"]}
+{"name": "x_join_keeps_trailing_space", "in": "п р и в е т ", "want": "привет ", "stages": ["join"]}
+{"name": "x_join_asterisk_mat", "in": "б*л*я*т*ь", "want": "блять", "stages": ["join"]}
+{"name": "x_join_digits_kept", "in": "1-2-3", "want": "1-2-3", "stages": []}
+{"name": "x_join_latin_only_chain_kept", "in": "a b c d", "want": "a b c d", "stages": []}
+{"name": "x_join_abbrev_td_kept", "in": "и т.д.", "want": "и т.д.", "stages": []}
+{"name": "x_join_abbrev_te_kept", "in": "т.е. я прав", "want": "т.е. я прав", "stages": []}
+{"name": "x_join_three_function_letters_kept", "in": "о у а", "want": "о у а", "stages": []}
+{"name": "x_repeat_da", "in": "даааа", "want": "да", "stages": ["repeat"]}
+{"name": "x_repeat_ura", "in": "урааа", "want": "ура", "stages": ["repeat"]}
+{"name": "x_repeat_two_runs", "in": "пооооокааааа", "want": "пока", "stages": ["repeat"]}
+{"name": "x_repeat_kassa", "in": "кассса", "want": "касса", "stages": ["repeat"]}
+{"name": "x_repeat_summa", "in": "сумммма", "want": "сумма", "stages": ["repeat"]}
+{"name": "x_repeat_alleya", "in": "алллея", "want": "аллея", "stages": ["repeat"]}
+{"name": "x_repeat_latin_cool", "in": "cooool", "want": "cool", "stages": ["repeat"]}
+{"name": "x_repeat_latin_yes", "in": "yesss", "want": "yes", "stages": ["repeat"]}
+{"name": "x_repeat_upper", "in": "НЕЕЕЕТ", "want": "нет", "stages": ["nfkc", "repeat"]}
+{"name": "x_repeat_double_kept", "in": "длинный", "want": "длинный", "stages": []}
+{"name": "x_repeat_exclamation_kept", "in": "что?!!!", "want": "что?!!!", "stages": []}
+{"name": "x_repeat_digits_kept", "in": "777", "want": "777", "stages": []}
+{"name": "x_repeat_dollar_sum_kept", "in": "$1000000", "want": "$1000000", "stages": []}
+{"name": "x_repeat_laughter_kept", "in": "хахахаха", "want": "хахахаха", "stages": []}
+{"name": "x_repeat_protected_www_in_text", "in": "сайт www.gta5rp.com", "want": "сайт www.gta5rp.com", "stages": []}
+{"name": "x_combo_nfkc_join", "in": "П Р И В Е Т", "want": "привет", "stages": ["nfkc", "join"]}
+{"name": "x_combo_nfkc_repeat", "in": "ПРИИИВЕТ", "want": "привет", "stages": ["nfkc", "repeat"]}
+{"name": "x_combo_nfkc_invisible_homoglyph", "in": "ПP​ИBET", "want": "привет", "stages": ["nfkc", "invisible", "homoglyph"]}
+{"name": "x_combo_invisible_homoglyph", "in": "пp​ивет", "want": "привет", "stages": ["invisible", "homoglyph"]}
+{"name": "x_combo_invisible_repeat", "in": "при​иииивет", "want": "привет", "stages": ["invisible", "repeat"]}
+{"name": "x_combo_join_repeat", "in": "п р и и и в е т", "want": "привет", "stages": ["join", "repeat"]}
+{"name": "x_combo_join_homoglyph_repeat", "in": "x.y.й.й.й", "want": "хуй", "stages": ["join", "homoglyph", "repeat"]}
+{"name": "x_combo_repeat_then_join", "in": "мaма ааааа б в", "want": "мама абв", "stages": ["homoglyph", "repeat", "join"]}
+{"name": "x_combo_all_five", "in": "П Р И​ B Е Е Е Т", "want": "привет", "stages": ["nfkc", "invisible", "join", "homoglyph", "repeat"]}
+{"name": "x_combo_nfkc_join_homoglyph", "in": "X.У.Й", "want": "хуй", "stages": ["nfkc", "join", "homoglyph"]}
+{"name": "x_combo_invisible_join_repeat", "in": "с​ у к а а а", "want": "сука", "stages": ["invisible", "join", "repeat"]}
+{"name": "x_combo_math_bold_mixed", "in": "п𝐩ивет", "want": "привет", "stages": ["nfkc", "homoglyph"]}
+{"name": "x_combo_fullwidth_mixed", "in": "пｐивет", "want": "привет", "stages": ["nfkc", "homoglyph"]}
+{"name": "x_combo_join_latin_e_fragment", "in": "п р и в e т", "want": "привет", "stages": ["join", "homoglyph"]}
+{"name": "x_combo_join_greek_fragment", "in": "п.ο.к.а", "want": "пока", "stages": ["join", "homoglyph"]}
+{"name": "x_combo_upper_underscore_join", "in": "П_О_К_А", "want": "пока", "stages": ["nfkc", "join"]}
+{"name": "x_edge_only_spaces", "in": "   ", "want": "   ", "stages": []}
+{"name": "x_edge_only_punctuation", "in": "?!...", "want": "?!...", "stages": []}
+{"name": "x_edge_emoji_run", "in": "👍👍👍", "want": "👍👍👍", "stages": []}
+{"name": "x_edge_tab_and_newline_kept", "in": "привет\tкак\nдела", "want": "привет\tкак\nдела", "stages": []}
+{"name": "x_edge_long_clean_sentence", "in": "сегодня в 18:00 сбор у мэрии, форма парадная, опоздавшим выговор", "want": "сегодня в 18:00 сбор у мэрии, форма парадная, опоздавшим выговор", "stages": []}
