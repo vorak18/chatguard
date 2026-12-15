@@ -59,7 +59,8 @@ func splitLines(list string) []string {
 //
 // A token is obscene when it starts with a root after at most two prefixes
 // are dropped, and it does not start with an exception. Hard signs are
-// removed before roots are matched, so "съебаться" is found. Exceptions are
+// removed before roots are matched, so "съебаться" is found; "въ" is also
+// accepted as a prefix, so "въебать" is found. Exceptions are
 // compared with the token as written: "себя" is clean, "съебаться" is not.
 // Roots match only at the token start, so "рубля" and "употреблять" are
 // clean.
@@ -79,7 +80,13 @@ func (d *Detector) isObscene(token string) bool {
 			return false
 		}
 	}
-	return d.startsWithRoot(strings.ReplaceAll(token, "ъ", ""), maxPrefixes)
+	if d.startsWithRoot(strings.ReplaceAll(token, "ъ", ""), maxPrefixes) {
+		return true
+	}
+	// "въ" is the one prefix that needs its hard sign: once the sign is
+	// dropped, a bare "в" prefix would turn "веб" and "вебинар" into "еб".
+	rest, ok := strings.CutPrefix(token, "въ")
+	return ok && d.startsWithRoot(strings.ReplaceAll(rest, "ъ", ""), maxPrefixes-1)
 }
 
 func (d *Detector) startsWithRoot(word string, prefixBudget int) bool {
