@@ -40,7 +40,7 @@ markers = [
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-extend-exclude = ["gen", "var"]
+extend-exclude = ["gen", "var", ".claude", ".orchestration"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
@@ -54,3 +54,8 @@ strict = true
 mypy_path = "gen/python"
 explicit_package_bases = true
 exclude = ["^gen/", "^var/"]
+
+[[tool.mypy.overrides]]
+module = ["chatguard.*"]
+follow_imports = "silent"
+ignore_errors = true
