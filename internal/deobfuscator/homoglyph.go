@@ -115,10 +115,14 @@ func (n *Normalizer) mapMixedWord(word []rune) bool {
 		if !ok {
 			continue
 		}
-		between := i > 0 && i < len(word)-1 && unicode.IsLetter(word[i-1]) && unicode.IsLetter(word[i+1])
-		if between || (i == 0 && leadsLetters(word)) {
+		if i > 0 && i < len(word)-1 && unicode.IsLetter(word[i-1]) && unicode.IsLetter(word[i+1]) {
 			mapped[i] = to
 		}
+	}
+	// The leading symbol is judged on the mapped tail: judging it on the
+	// input would leave "0рн0аа" for a second Normalize to finish.
+	if to, ok := leetCyrillic[word[0]]; ok && leadsLetters(mapped) {
+		mapped[0] = to
 	}
 	if slices.Equal(mapped, word) || n.isProtected(word) {
 		return false
