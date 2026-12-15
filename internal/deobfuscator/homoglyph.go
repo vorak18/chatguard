@@ -28,6 +28,18 @@ var leetCyrillic = map[rune]rune{
 	'0': 'о', '3': 'з', '4': 'ч', '6': 'б', '@': 'а', '$': 'с',
 }
 
+// minLeetTailLetters is how many letters must follow a leading leet symbol.
+// Numerals with a case ending ("6ой", "3его") and colloquial nouns ("3шка",
+// "6ка") have at most three; "6лять" and "0чень" have four.
+const minLeetTailLetters = 4
+
+// leadsLetters reports whether word is one leet symbol followed only by
+// letters, enough of them to rule out a numeral with an ending.
+func leadsLetters(word []rune) bool {
+	tail := word[1:]
+	return len(tail) >= minLeetTailLetters && !slices.ContainsFunc(tail, func(r rune) bool { return !unicode.IsLetter(r) })
+}
+
 // minForeignWordLen keeps short English words and RP abbreviations ("cop",
 // "pc") out of the fully-Latin rewrite.
 const minForeignWordLen = 4
@@ -90,7 +102,11 @@ func (n *Normalizer) mapMixedWord(word []rune) bool {
 			continue
 		}
 		to, ok := leetCyrillic[r]
-		if ok && i > 0 && i < len(word)-1 && unicode.IsLetter(word[i-1]) && unicode.IsLetter(word[i+1]) {
+		if !ok {
+			continue
+		}
+		between := i > 0 && i < len(word)-1 && unicode.IsLetter(word[i-1]) && unicode.IsLetter(word[i+1])
+		if between || (i == 0 && leadsLetters(word)) {
 			mapped[i] = to
 		}
 	}
