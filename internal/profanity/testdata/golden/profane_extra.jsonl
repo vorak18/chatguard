@@ -1,0 +1,105 @@
+{"name":"x_hujlo","in":"хуйло","want":["хуйло"]}
+{"name":"x_huyovyj","in":"хуёвый","want":["хуёвый"]}
+{"name":"x_huyovo","in":"хуёво","want":["хуёво"]}
+{"name":"x_huevina","in":"хуевина","want":["хуевина"]}
+{"name":"x_ohuenno","in":"охуенно","want":["охуенно"]}
+{"name":"x_ohuel","in":"охуел","want":["охуел"]}
+{"name":"x_nehuj","in":"нехуй","want":["нехуй"]}
+{"name":"x_zahujarit","in":"захуярить","want":["захуярить"]}
+{"name":"x_rashujarit","in":"расхуярить","want":["расхуярить"]}
+{"name":"x_hujarit","in":"хуярить","want":["хуярить"]}
+{"name":"x_nahuja","in":"нахуя","want":["нахуя"]}
+{"name":"x_pohuist","in":"похуист","want":["похуист"]}
+{"name":"x_huepljot","in":"хуеплёт","want":["хуеплёт"]}
+{"name":"x_pizdjozh","in":"пиздёж","want":["пиздёж"]}
+{"name":"x_pizdet","in":"пиздеть","want":["пиздеть"]}
+{"name":"x_spizdil","in":"спиздил","want":["спиздил"]}
+{"name":"x_pizdabol","in":"пиздабол","want":["пиздабол"]}
+{"name":"x_pizdjuk","in":"пиздюк","want":["пиздюк"]}
+{"name":"x_pizdato","in":"пиздато","want":["пиздато"]}
+{"name":"x_pizdanut","in":"пиздануть","want":["пиздануть"]}
+{"name":"x_pizdjulej","in":"пиздюлей","want":["пиздюлей"]}
+{"name":"x_otpizdit","in":"отпиздить","want":["отпиздить"]}
+{"name":"x_napizdel","in":"напиздел","want":["напиздел"]}
+{"name":"x_eblo","in":"ебло","want":["ебло"]}
+{"name":"x_ebalnik","in":"ебальник","want":["ебальник"]}
+{"name":"x_ebuchij","in":"ебучий","want":["ебучий"]}
+{"name":"x_ebanko","in":"ебанько","want":["ебанько"]}
+{"name":"x_ujobok","in":"уёбок","want":["уёбок"]}
+{"name":"x_ujobishche","in":"уёбище","want":["уёбище"]}
+{"name":"x_jobnutyj","in":"ёбнутый","want":["ёбнутый"]}
+{"name":"x_najobka","in":"наёбка","want":["наёбка"]}
+{"name":"x_zajobannyj","in":"заёбанный","want":["заёбанный"]}
+{"name":"x_otjebatsja","in":"отъебаться","want":["отъебаться"]}
+{"name":"x_podjebat","in":"подъебать","want":["подъебать"]}
+{"name":"x_vjebat","in":"въебать","want":["въебать"]}
+{"name":"x_vjebal","in":"въебал","want":["въебал"]}
+{"name":"x_ebis","in":"ебись","want":["ебись"]}
+{"name":"x_ebashit","in":"ебашить","want":["ебашить"]}
+{"name":"x_razjob","in":"разъёб","want":["разъёб"]}
+{"name":"x_vyjobyvatsja","in":"выёбываться","want":["выёбываться"]}
+{"name":"x_poeben","in":"поебень","want":["поебень"]}
+{"name":"x_ebanat","in":"ебанат","want":["ебанат"]}
+{"name":"x_pereebat","in":"переебать","want":["переебать"]}
+{"name":"x_sjobyvaj","in":"съёбывай","want":["съёбывай"]}
+{"name":"x_sjebal","in":"съебал","want":["съебал"]}
+{"name":"x_dolbojob","in":"долбоёб","want":["долбоёб"]}
+{"name":"x_dolboeb","in":"долбоеб","want":["долбоеб"]}
+{"name":"x_dolbojoby","in":"долбоёбы","want":["долбоёбы"]}
+{"name":"x_bljadina","in":"блядина","want":["блядина"]}
+{"name":"x_bljadi","in":"бляди","want":["бляди"]}
+{"name":"x_bljadstvo","in":"блядство","want":["блядство"]}
+{"name":"x_bljadun","in":"блядун","want":["блядун"]}
+{"name":"x_suki","in":"суки","want":["суки"]}
+{"name":"x_sukoj","in":"сукой","want":["сукой"]}
+{"name":"x_suchka","in":"сучка","want":["сучка"]}
+{"name":"x_mudachjo","in":"мудачьё","want":["мудачьё"]}
+{"name":"x_mudaki","in":"мудаки","want":["мудаки"]}
+{"name":"x_mudilo","in":"мудило","want":["мудило"]}
+{"name":"x_pidory","in":"пидоры","want":["пидоры"]}
+{"name":"x_pidaras","in":"пидарас","want":["пидарас"]}
+{"name":"x_pidrila","in":"пидрила","want":["пидрила"]}
+{"name":"x_pediki","in":"педики","want":["педики"]}
+{"name":"x_gondony","in":"гондоны","want":["гондоны"]}
+{"name":"x_gandony","in":"гандоны","want":["гандоны"]}
+{"name":"x_drocher","in":"дрочер","want":["дрочер"]}
+{"name":"x_drochila","in":"дрочила","want":["дрочила"]}
+{"name":"x_zadrochit","in":"задрочить","want":["задрочить"]}
+{"name":"x_podrochit","in":"подрочить","want":["подрочить"]}
+{"name":"x_shljuhi","in":"шлюхи","want":["шлюхи"]}
+{"name":"x_shljushka","in":"шлюшка","want":["шлюшка"]}
+{"name":"x_govnjanyj","in":"говняный","want":["говняный"]}
+{"name":"x_govnishche","in":"говнище","want":["говнище"]}
+{"name":"x_obosratsja","in":"обосраться","want":["обосраться"]}
+{"name":"x_dermovyj","in":"дерьмовый","want":["дерьмовый"]}
+{"name":"x_trahnul","in":"трахнул","want":["трахнул"]}
+{"name":"x_trahatsja","in":"трахаться","want":["трахаться"]}
+{"name":"x_hernja","in":"херня","want":["херня"]}
+{"name":"x_herovyj","in":"херовый","want":["херовый"]}
+{"name":"x_poherit","in":"похерить","want":["похерить"]}
+{"name":"x_nasrat","in":"насрать","want":["насрать"]}
+{"name":"x_obosralsja","in":"обосрался","want":["обосрался"]}
+{"name":"x_zasranec","in":"засранец","want":["засранец"]}
+{"name":"x_obossat","in":"обоссать","want":["обоссать"]}
+{"name":"x_ssyklo","in":"ссыкло","want":["ссыкло"]}
+{"name":"x_ssysh","in":"ссышь","want":["ссышь"]}
+{"name":"x_zassal","in":"зассал","want":["зассал"]}
+{"name":"x_sentence_ebanyj_v_rot","in":"ебаный в рот","want":["ебаный"]}
+{"name":"x_sentence_poshel_nahuj","in":"да пошёл ты нахуй, пидор","want":["нахуй","пидор"]}
+{"name":"x_sentence_kakogo_huja","in":"какого хуя ты делаешь","want":["хуя"]}
+{"name":"x_sentence_pizdec","in":"это пиздец просто","want":["пиздец"]}
+{"name":"x_sentence_pohuj","in":"мне похуй на твои правила","want":["похуй"]}
+{"name":"x_sentence_zaebali","in":"заебали лагать сервера","want":["заебали"]}
+{"name":"x_sentence_suka_bljat","in":"сука блять опять","want":["сука","блять"]}
+{"name":"x_sentence_mudak","in":"ну ты и мудак, конечно","want":["мудак"]}
+{"name":"x_clean_neighbor_hleb","in":"хлеб с маслом и хуйня какая-то","want":["хуйня"]}
+{"name":"x_clean_neighbor_rublja","in":"рубля не хватает, блять","want":["блять"]}
+{"name":"x_clean_neighbor_mandariny","in":"мандарины, бля","want":["бля"]}
+{"name":"x_clean_neighbor_komanda","in":"команда пидоров","want":["пидоров"]}
+{"name":"x_punct_exclamations","in":"ебать!!!","want":["ебать"]}
+{"name":"x_punct_comma_no_space","in":"хуй,пизда","want":["хуй","пизда"]}
+{"name":"x_punct_parentheses","in":"(сука)","want":["сука"]}
+{"name":"x_punct_hyphen_pair","in":"бля-бля","want":["бля","бля"]}
+{"name":"x_quoted","in":"он сказал «пиздец» и ушёл","want":["пиздец"]}
+{"name":"x_digits_around","in":"5хуй5","want":["хуй"]}
+{"name":"x_command_body","in":"/b ты пидорас","want":["пидорас"]}

@@ -1,0 +1,67 @@
+{"name":"root_hui","in":"хуй","want":["хуй"]}
+{"name":"prefix_na","in":"нахуй","want":["нахуй"]}
+{"name":"prefix_po","in":"похуй","want":["похуй"]}
+{"name":"prefix_o","in":"охуеть","want":["охуеть"]}
+{"name":"prefix_ni","in":"нихуя","want":["нихуя"]}
+{"name":"ending_hujnya","in":"хуйня","want":["хуйня"]}
+{"name":"derived_huevyj","in":"хуевый","want":["хуевый"]}
+{"name":"derived_huesos","in":"хуесос","want":["хуесос"]}
+{"name":"root_pizd","in":"пиздец","want":["пиздец"]}
+{"name":"root_pizda","in":"пизда","want":["пизда"]}
+{"name":"prefix_ras","in":"распиздяй","want":["распиздяй"]}
+{"name":"prefix_za_pizd","in":"запиздить","want":["запиздить"]}
+{"name":"root_eb","in":"ебать","want":["ебать"]}
+{"name":"prefix_za_eb","in":"заебал","want":["заебал"]}
+{"name":"prefix_za_ebis","in":"заебись","want":["заебись"]}
+{"name":"prefix_vy","in":"выебать","want":["выебать"]}
+{"name":"prefix_na_eb","in":"наебал","want":["наебал"]}
+{"name":"prefix_pro","in":"проебал","want":["проебал"]}
+{"name":"prefix_do","in":"доебался","want":["доебался"]}
+{"name":"prefix_pri","in":"приебался","want":["приебался"]}
+{"name":"prefix_nedo","in":"недоебал","want":["недоебал"]}
+{"name":"yo_form","in":"ёбаный","want":["ёбаный"]}
+{"name":"derived_ebanutyj","in":"ебанутый","want":["ебанутый"]}
+{"name":"hard_sign_s","in":"съебаться","want":["съебаться"]}
+{"name":"hard_sign_ob","in":"объебать","want":["объебать"]}
+{"name":"hard_sign_ot","in":"отъебись","want":["отъебись"]}
+{"name":"hard_sign_raz","in":"разъебал","want":["разъебал"]}
+{"name":"root_bljad","in":"блядь","want":["блядь"]}
+{"name":"root_bljat","in":"блять","want":["блять"]}
+{"name":"interjection_blja","in":"бля","want":["бля"]}
+{"name":"prefix_vy_bljad","in":"выблядок","want":["выблядок"]}
+{"name":"adjective_bljadskij","in":"блядский","want":["блядский"]}
+{"name":"root_suka","in":"сука","want":["сука"]}
+{"name":"case_suku","in":"суку","want":["суку"]}
+{"name":"derived_sukin","in":"сукин","want":["сукин"]}
+{"name":"derived_suchara","in":"сучара","want":["сучара"]}
+{"name":"root_mudak","in":"мудак","want":["мудак"]}
+{"name":"derived_mudila","in":"мудила","want":["мудила"]}
+{"name":"derived_mudozvon","in":"мудозвон","want":["мудозвон"]}
+{"name":"root_pidor","in":"пидор","want":["пидор"]}
+{"name":"derived_pidoras","in":"пидорас","want":["пидорас"]}
+{"name":"root_pedik","in":"педик","want":["педик"]}
+{"name":"root_gandon","in":"гандон","want":["гандон"]}
+{"name":"root_zalupa","in":"залупа","want":["залупа"]}
+{"name":"root_drochit","in":"дрочить","want":["дрочить"]}
+{"name":"root_shlyuha","in":"шлюха","want":["шлюха"]}
+{"name":"root_govno","in":"говно","want":["говно"]}
+{"name":"derived_govnyuk","in":"говнюк","want":["говнюк"]}
+{"name":"root_dermo","in":"дерьмо","want":["дерьмо"]}
+{"name":"root_trahal","in":"трахал","want":["трахал"]}
+{"name":"prefix_na_her","in":"нахер","want":["нахер"]}
+{"name":"prefix_ni_her","in":"нихера","want":["нихера"]}
+{"name":"root_manda","in":"манда","want":["манда"]}
+{"name":"derived_mandavoshka","in":"мандавошка","want":["мандавошка"]}
+{"name":"root_srat","in":"срать","want":["срать"]}
+{"name":"derived_sranyj","in":"сраный","want":["сраный"]}
+{"name":"prefix_po_ssat","in":"поссать","want":["поссать"]}
+{"name":"sentence_two_words","in":"ты мудак и сука","want":["мудак","сука"]}
+{"name":"sentence_three_words","in":"иди нахуй, ебаный мудила!","want":["нахуй","ебаный","мудила"]}
+{"name":"sentence_clean_prefix","in":"привет, я заебался ждать","want":["заебался"]}
+{"name":"duplicates_kept","in":"бля бля","want":["бля","бля"]}
+{"name":"trailing_punctuation","in":"хуй!","want":["хуй"]}
+{"name":"hyphen_splits_tokens","in":"хуй-то","want":["хуй"]}
+{"name":"digits_split_tokens","in":"хуй123","want":["хуй"]}
+{"name":"exception_does_not_mask_neighbor","in":"бляха бля","want":["бля"]}
+{"name":"empty_input","in":"","want":[]}
+{"name":"clean_input","in":"привет, как дела?","want":[]}

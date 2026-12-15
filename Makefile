@@ -1,0 +1,68 @@
+SHELL := bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := test
+
+PROTO_DIR := proto
+PROTO_FILES := $(PROTO_DIR)/chatguard/v1/inference.proto
+PY_STUB_OUT := gen/python
+MYPY_TARGETS := ml $(if $(wildcard benchmarks/*.py benchmarks/*/*.py),benchmarks)
+FUZZ_TARGETS := FuzzNormalizeIdempotent:./internal/deobfuscator FuzzFind:./internal/profanity
+FUZZ_TIME ?= 60s
+
+.PHONY: setup doctor proto test-go test-ml test lint fuzz perf
+
+setup:
+	uv sync
+	go mod download
+	git config core.hooksPath .githooks
+
+doctor:
+	@fail() { echo "doctor: $$1" >&2; exit 1; }; \
+	command -v go >/dev/null || fail "go not found in PATH (install Go, version from go.mod)"; \
+	command -v gcc >/dev/null || fail "gcc not found in PATH; go test -race needs MinGW gcc on Windows or build-essential on Linux"; \
+	cgo=$$(go env CGO_ENABLED); \
+	[ "$$cgo" = "1" ] || fail "go env CGO_ENABLED=$$cgo, expected 1 (set CGO_ENABLED=1; -race needs cgo)"; \
+	command -v uv >/dev/null || fail "uv not found in PATH (https://docs.astral.sh/uv/)"; \
+	uv python find 3.12 >/dev/null 2>&1 || fail "Python 3.12 not available to uv; run 'uv python install 3.12'"; \
+	go tool buf --version >/dev/null 2>&1 || fail "buf does not build via 'go tool buf'; run 'go mod download' and check free disk space"; \
+	echo "go:    $$(go version)"; \
+	echo "gcc:   $$(gcc --version | head -n1)"; \
+	echo "cgo:   CGO_ENABLED=$$cgo"; \
+	echo "uv:    $$(uv --version)"; \
+	echo "py:    $$(uv python find 3.12)"; \
+	echo "buf:   $$(go tool buf --version)"; \
+	echo "doctor: ok"
+
+proto:
+	go tool buf lint
+	go tool buf generate
+	mkdir -p $(PY_STUB_OUT)
+	uv run python -m grpc_tools.protoc -I$(PROTO_DIR) \
+		--python_out=$(PY_STUB_OUT) --pyi_out=$(PY_STUB_OUT) --grpc_python_out=$(PY_STUB_OUT) \
+		$(PROTO_FILES)
+
+test-go:
+	go test -race -count=1 ./...
+
+test-ml:
+	uv run pytest -q -m "not slow and not gpu"
+
+test: test-go test-ml
+
+lint:
+	@unformatted=$$(gofmt -l $$(git ls-files '*.go' ':!gen/**')); \
+	if [ -n "$$unformatted" ]; then echo "gofmt needed:" >&2; echo "$$unformatted" >&2; exit 1; fi
+	go vet ./...
+	go tool golangci-lint run ./...
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run mypy --strict $(MYPY_TARGETS)
+
+fuzz:
+	@for target in $(FUZZ_TARGETS); do \
+		go test -run '^$$' -fuzz "^$${target%%:*}\$$" -fuzztime $(FUZZ_TIME) "$${target#*:}"; \
+	done
+
+# Without -race: the budgets are for production builds.
+perf:
+	go test -tags perf -run '^TestPerf$$' -count=1 -v ./internal/deobfuscator ./internal/profanity

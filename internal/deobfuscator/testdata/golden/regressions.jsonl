@@ -1,0 +1,16 @@
+{"name": "regr_leet_six_leading", "in": "6лять", "want": "блять", "stages": ["homoglyph"]}
+{"name": "regr_leet_six_leading_upper", "in": "6ЛЯТЬ", "want": "блять", "stages": ["nfkc", "homoglyph"]}
+{"name": "regr_leet_six_leading_in_sentence", "in": "ну 6лять опять", "want": "ну блять опять", "stages": ["homoglyph"]}
+{"name": "regr_leet_zero_leading", "in": "0чень долго", "want": "очень долго", "stages": ["homoglyph"]}
+{"name": "regr_ordinal_suffix_kept", "in": "6ой этаж", "want": "6ой этаж", "stages": []}
+{"name": "regr_short_numeric_word_kept", "in": "3шка в центре", "want": "3шка в центре", "stages": []}
+{"name": "regr_latin_n_mixed", "in": "nидор", "want": "пидор", "stages": ["homoglyph"]}
+{"name": "regr_latin_n_mixed_upper", "in": "Nидор", "want": "пидор", "stages": ["nfkc", "homoglyph"]}
+{"name": "regr_latin_n_and_p_mixed", "in": "nидоp", "want": "пидор", "stages": ["homoglyph"]}
+{"name": "regr_latin_n_word_in_cyrillic_context_kept", "in": "этот noob опять упал", "want": "этот noob опять упал", "stages": []}
+{"name": "regr_join_latin_dots", "in": "x.y.й", "want": "хуй", "stages": ["join", "homoglyph"]}
+{"name": "regr_join_latin_spaces", "in": "x y й", "want": "хуй", "stages": ["join", "homoglyph"]}
+{"name": "regr_join_latin_upper", "in": "X.Y.Й", "want": "хуй", "stages": ["nfkc", "join", "homoglyph"]}
+{"name": "regr_join_latin_keeps_tail", "in": "x.y.й!!!", "want": "хуй!!!", "stages": ["join", "homoglyph"]}
+{"name": "regr_join_latin_function_letters_kept", "in": "a я в", "want": "a я в", "stages": []}
+{"name": "regr_join_latin_only_chain_kept", "in": "u.s.a лучшая", "want": "u.s.a лучшая", "stages": []}
