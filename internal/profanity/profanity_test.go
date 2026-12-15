@@ -66,8 +66,14 @@ func loadProfaneCases(t testing.TB) []profaneCase {
 func TestFindGolden(t *testing.T) {
 	d := newDetector(t)
 	cases := loadProfaneCases(t)
-	if len(cases) < 60 {
-		t.Fatalf("golden cases: got %d, want at least 60", len(cases))
+	profane := 0
+	for _, c := range cases {
+		if len(c.Want) > 0 {
+			profane++
+		}
+	}
+	if profane < 150 {
+		t.Fatalf("golden cases with obscene tokens: got %d, want at least 150", profane)
 	}
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
@@ -85,29 +91,36 @@ func TestFindGolden(t *testing.T) {
 	}
 }
 
-func TestCleanWordsAreNotProfane(t *testing.T) {
+func TestCleanCorpusIsNotProfane(t *testing.T) {
 	d := newDetector(t)
-	words := goldenLines(t, "clean_words*.txt")
-	if len(words) < 60 {
-		t.Fatalf("clean words: got %d, want at least 60", len(words))
+	lines := goldenLines(t, "*.txt")
+	if len(lines) < 300 {
+		t.Fatalf("clean corpus: got %d lines, want at least 300", len(lines))
 	}
-	for _, w := range words {
-		if got := d.Find(w); got != nil {
-			t.Errorf("Find(%q) = %q, want nil", w, got)
+	for _, line := range lines {
+		if got := d.Find(line); got != nil {
+			t.Errorf("Find(%q) = %q, want nil", line, got)
 		}
 	}
 }
 
-func TestCleanPhrasesAreNotProfane(t *testing.T) {
-	d := newDetector(t)
-	phrases := goldenLines(t, "clean_phrases*.txt")
-	if len(phrases) < 30 {
-		t.Fatalf("clean phrases: got %d, want at least 30", len(phrases))
+// TestCleanCorpusContainsRoots keeps the clean corpus a Scunthorpe test:
+// without words that carry a root inside or at the start, zero false
+// positives would prove nothing.
+func TestCleanCorpusContainsRoots(t *testing.T) {
+	raw, err := os.ReadFile("roots.txt")
+	if err != nil {
+		t.Fatalf("read roots: %v", err)
 	}
-	for _, p := range phrases {
-		if got := d.Find(p); got != nil {
-			t.Errorf("Find(%q) = %q, want nil", p, got)
+	roots := strings.Fields(string(raw))
+	withRoot := 0
+	for _, line := range goldenLines(t, "*.txt") {
+		if slices.ContainsFunc(roots, func(root string) bool { return strings.Contains(line, root) }) {
+			withRoot++
 		}
+	}
+	if withRoot < 60 {
+		t.Errorf("clean lines containing a root: got %d, want at least 60", withRoot)
 	}
 }
 
