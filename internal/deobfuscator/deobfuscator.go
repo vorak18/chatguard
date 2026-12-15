@@ -1,5 +1,3 @@
-// Package deobfuscator turns chat text into the canonical form that the
-// profanity dictionary and the toxicity model are trained on.
 package deobfuscator
 
 import (
