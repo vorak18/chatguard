@@ -6,7 +6,7 @@ PROTO_DIR := proto
 PROTO_FILES := $(PROTO_DIR)/chatguard/v1/inference.proto
 PY_STUB_OUT := gen/python
 MYPY_TARGETS := ml $(if $(wildcard benchmarks/*.py benchmarks/*/*.py),benchmarks)
-FUZZ_TARGETS := FuzzNormalizeIdempotent:./internal/deobfuscator FuzzFind:./internal/profanity
+FUZZ_TARGETS := FuzzNormalizeIdempotent:./internal/deobfuscator FuzzFind:./internal/profanity FuzzParseChannel:./internal/policy
 FUZZ_TIME ?= 60s
 
 .PHONY: setup doctor proto test-go test-ml test lint fuzz perf
@@ -65,4 +65,4 @@ fuzz:
 
 # Without -race: the budgets are for production builds.
 perf:
-	go test -tags perf -run '^TestPerf$$' -count=1 -v ./internal/deobfuscator ./internal/profanity
+	go test -tags perf -run '^TestPerf$$' -count=1 -v ./internal/deobfuscator ./internal/profanity ./internal/window

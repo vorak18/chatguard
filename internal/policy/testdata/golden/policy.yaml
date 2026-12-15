@@ -1,0 +1,52 @@
+# Fixed thresholds for decisions.jsonl. configs/policy.yaml is rewritten by
+# calibration, so the table cannot depend on it. Every value differs from the
+# others, so a mixed-up channel or label changes at least one expectation.
+version: 1
+
+calibration:
+  source: golden-fixture
+  model_id: ""
+  val_split_sha256: ""
+  targets:
+    rp_command: { fpr: 0.05 }
+    ooc: { fpr: 0.01 }
+    ic: { fpr: 0.005 }
+    escalation: { fpr: 0.01 }
+
+limits:
+  max_text_bytes: 1024
+
+channels:
+  rp_command:
+    prefixes: ["/me", "/do", "/try", "/todo"]
+    thresholds: { obscenity: 0.30, insult: 0.35, threat: 0.40 }
+    on_toxic: block
+    on_ml_unavailable: block
+    profanity: block
+
+  ooc:
+    prefixes: ["/b", "/vr", "/ad"]
+    thresholds: { obscenity: 0.50, insult: 0.55, threat: 0.60 }
+    on_toxic: block
+    on_ml_unavailable: allow_degraded
+    profanity: block
+
+  ic:
+    thresholds: { obscenity: 0.80, threat: 0.85 }
+    on_toxic: alert
+    on_ml_unavailable: allow_degraded
+    profanity: allow
+
+unknown_command_channel: ooc
+
+escalation:
+  thresholds: { obscenity: 0.75, insult: 0.65, threat: 0.70 }
+  horizon: 10m
+  toxic_events: 4
+  action: alert
+
+window:
+  max_events_per_player: 32
+  max_players: 1000
+  shards: 4
+  sweep_interval: 1m
