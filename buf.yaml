@@ -1,0 +1,14 @@
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+  except:
+    # The frozen contract names the service ToxicityClassifier and returns ModelInfo
+    # directly from GetModelInfo; renaming needs CHATGUARD_UNLOCK_CONTRACTS=1.
+    - SERVICE_SUFFIX
+    - RPC_RESPONSE_STANDARD_NAME
+breaking:
+  use:
+    - FILE
