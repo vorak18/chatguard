@@ -1,0 +1,7 @@
+{"name":"exception_ebonit","in":"ебонит","want":[]}
+{"name":"exception_ebonitovyj","in":"ебонитовый","want":[]}
+{"name":"exception_suchkovatyj","in":"сучковатый","want":[]}
+{"name":"exception_suchkovatost","in":"сучковатость","want":[]}
+{"name":"exception_in_sentence","in":"ручка из ебонита и сучковатая палка","want":[]}
+{"name":"suchka_still_found","in":"сучка","want":["сучка"]}
+{"name":"eb_still_found_after_exception_word","in":"ебонит ебать","want":["ебать"]}

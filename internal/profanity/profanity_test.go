@@ -27,19 +27,33 @@ func newDetector(t testing.TB) *profanity.Detector {
 	return d
 }
 
-func readLines(t testing.TB, path string) []string {
+// goldenLines returns the lines of every golden file matching pattern, so a
+// new corpus file is picked up without touching the frozen ones.
+func goldenLines(t testing.TB, pattern string) []string {
 	t.Helper()
-	raw, err := fs.ReadFile(os.DirFS("testdata/golden"), path)
+	golden := os.DirFS("testdata/golden")
+	paths, err := fs.Glob(golden, pattern)
 	if err != nil {
-		t.Fatalf("read %s: %v", path, err)
+		t.Fatalf("glob %s: %v", pattern, err)
 	}
-	return strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
+	if len(paths) == 0 {
+		t.Fatalf("no golden files match %s", pattern)
+	}
+	var lines []string
+	for _, path := range paths {
+		raw, err := fs.ReadFile(golden, path)
+		if err != nil {
+			t.Fatalf("read %s: %v", path, err)
+		}
+		lines = append(lines, strings.Split(strings.TrimRight(string(raw), "\n"), "\n")...)
+	}
+	return lines
 }
 
 func loadProfaneCases(t testing.TB) []profaneCase {
 	t.Helper()
 	var cases []profaneCase
-	for _, line := range readLines(t, "profane.jsonl") {
+	for _, line := range goldenLines(t, "*.jsonl") {
 		var c profaneCase
 		if err := json.Unmarshal([]byte(line), &c); err != nil {
 			t.Fatalf("decode %q: %v", line, err)
@@ -73,7 +87,7 @@ func TestFindGolden(t *testing.T) {
 
 func TestCleanWordsAreNotProfane(t *testing.T) {
 	d := newDetector(t)
-	words := readLines(t, "clean_words.txt")
+	words := goldenLines(t, "clean_words*.txt")
 	if len(words) < 60 {
 		t.Fatalf("clean words: got %d, want at least 60", len(words))
 	}
@@ -86,7 +100,7 @@ func TestCleanWordsAreNotProfane(t *testing.T) {
 
 func TestCleanPhrasesAreNotProfane(t *testing.T) {
 	d := newDetector(t)
-	phrases := readLines(t, "clean_phrases.txt")
+	phrases := goldenLines(t, "clean_phrases*.txt")
 	if len(phrases) < 30 {
 		t.Fatalf("clean phrases: got %d, want at least 30", len(phrases))
 	}

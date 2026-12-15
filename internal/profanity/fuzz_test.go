@@ -10,7 +10,7 @@ func FuzzFind(f *testing.F) {
 	for _, c := range loadProfaneCases(f) {
 		f.Add(c.In)
 	}
-	for _, p := range readLines(f, "clean_phrases.txt") {
+	for _, p := range goldenLines(f, "*.txt") {
 		f.Add(p)
 	}
 	f.Add("\xff\xfe")
