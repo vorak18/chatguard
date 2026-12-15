@@ -1,5 +1,3 @@
-// Package profanity finds Russian obscene words in normalized text with a
-// root dictionary. It does not normalize and does not make decisions.
 package profanity
 
 import (
