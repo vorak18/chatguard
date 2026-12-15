@@ -14,9 +14,11 @@ const (
 	functionLetters          = "авикосуя"
 )
 
-// joinFragments merges chains of single Cyrillic letters that share one
-// separator character: "п р и в е т", "п-р-и-в-е-т". The text around a chain
-// is kept, including the separator that follows its last letter.
+// joinFragments merges chains of single letters that share one separator
+// character: "п р и в е т", "п-р-и-в-е-т", "x.y.й". A chain may contain
+// Latin look-alikes but needs at least one Cyrillic letter, so "u s a" is
+// kept; the look-alikes stay Latin for the homoglyph stage to map. The text
+// around a chain is kept, including the separator after its last letter.
 func joinFragments(rs []rune) ([]rune, bool) {
 	out := make([]rune, 0, len(rs))
 	changed := false
@@ -56,23 +58,30 @@ func fragmentChain(rs []rune, i int) (last, count int) {
 }
 
 func isFragment(rs []rune, i int) bool {
-	if !isCyrillic(rs[i]) || !unicode.IsLetter(rs[i]) {
+	if _, ok := fragmentLetter(rs[i]); !ok {
 		return false
 	}
 	return (i == 0 || !isWordRune(rs[i-1])) && (i+1 == len(rs) || !isWordRune(rs[i+1]))
+}
+
+// fragmentLetter returns the Cyrillic letter that a single-letter fragment
+// stands for.
+func fragmentLetter(r rune) (rune, bool) {
+	if isCyrillic(r) && unicode.IsLetter(r) {
+		return r, true
+	}
+	return mixedLetter(r)
 }
 
 func shouldJoin(rs []rune, first, last, count int) bool {
 	if count < minJoinFragments {
 		return false
 	}
-	if count >= minJoinFunctionFragments {
-		return true
-	}
+	hasCyrillic, hasContentLetter := false, false
 	for k := first; k <= last; k += 2 {
-		if !strings.ContainsRune(functionLetters, rs[k]) {
-			return true
-		}
+		hasCyrillic = hasCyrillic || isCyrillic(rs[k])
+		letter, _ := fragmentLetter(rs[k])
+		hasContentLetter = hasContentLetter || !strings.ContainsRune(functionLetters, letter)
 	}
-	return false
+	return hasCyrillic && (count >= minJoinFunctionFragments || hasContentLetter)
 }

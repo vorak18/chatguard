@@ -17,7 +17,8 @@ const Version = "deobf/1"
 // Stage is one step of the pipeline.
 type Stage uint8
 
-// Stages in the order they are applied.
+// Stages of the pipeline. Join, homoglyph and repeat run in a loop, join
+// first, so Result.Stages may list StageJoin before StageHomoglyph.
 const (
 	StageNFKC Stage = iota
 	StageInvisible
@@ -101,18 +102,20 @@ func (n *Normalizer) Normalize(text string) Result {
 	}
 
 	runes := []rune(current)
-	if n.mapHomoglyphs(runes) {
-		stages = append(stages, StageHomoglyph)
-	}
+	// Join precedes homoglyph mapping because a spelled-out word may be made
+	// of Latin look-alikes ("x.y.й"), and only the joined word is mixed.
 	// Collapsing a repeat can leave a single-letter word that a join then
-	// absorbs, and a join can build a new repeat. Both stages only shorten
-	// the text, so the loop ends; running it to a fixed point keeps Normalize
-	// idempotent.
+	// absorbs, and a join can build a new repeat or a new mixed word. Join
+	// and repeat only shorten the text, so the loop ends; running it to a
+	// fixed point keeps Normalize idempotent.
 	for {
 		joined, joinedOK := joinFragments(runes)
 		if joinedOK {
 			runes = joined
 			stages = addStage(stages, StageJoin)
+		}
+		if n.mapHomoglyphs(runes) {
+			stages = addStage(stages, StageHomoglyph)
 		}
 		collapsed, collapsedOK := n.collapseRepeats(runes)
 		if collapsedOK {
