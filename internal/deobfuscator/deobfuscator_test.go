@@ -2,6 +2,7 @@ package deobfuscator_test
 
 import (
 	"encoding/json"
+	"io/fs"
 	"os"
 	"slices"
 	"strings"
@@ -36,15 +37,33 @@ func newNormalizer(t testing.TB, opts deobfuscator.Options) *deobfuscator.Normal
 	return n
 }
 
+// goldenLines returns the lines of every golden file matching pattern, so a
+// new corpus file is picked up without touching the frozen ones.
+func goldenLines(t testing.TB, pattern string) []string {
+	t.Helper()
+	golden := os.DirFS("testdata/golden")
+	paths, err := fs.Glob(golden, pattern)
+	if err != nil {
+		t.Fatalf("glob %s: %v", pattern, err)
+	}
+	if len(paths) == 0 {
+		t.Fatalf("no golden files match %s", pattern)
+	}
+	var lines []string
+	for _, path := range paths {
+		raw, err := fs.ReadFile(golden, path)
+		if err != nil {
+			t.Fatalf("read %s: %v", path, err)
+		}
+		lines = append(lines, strings.Split(strings.TrimRight(string(raw), "\n"), "\n")...)
+	}
+	return lines
+}
+
 func loadCases(t testing.TB) []goldenCase {
 	t.Helper()
-	raw, err := os.ReadFile("testdata/golden/cases.jsonl")
-	if err != nil {
-		t.Fatalf("read cases: %v", err)
-	}
-
 	var cases []goldenCase
-	for line := range strings.SplitSeq(strings.TrimRight(string(raw), "\n"), "\n") {
+	for _, line := range goldenLines(t, "*.jsonl") {
 		var c goldenCase
 		if err := json.Unmarshal([]byte(line), &c); err != nil {
 			t.Fatalf("decode %q: %v", line, err)
@@ -59,11 +78,7 @@ func loadCases(t testing.TB) []goldenCase {
 
 func loadCleanCorpus(t testing.TB) []string {
 	t.Helper()
-	raw, err := os.ReadFile("testdata/golden/clean.txt")
-	if err != nil {
-		t.Fatalf("read clean corpus: %v", err)
-	}
-	lines := strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
+	lines := goldenLines(t, "*.txt")
 	if len(lines) < 100 {
 		t.Fatalf("clean corpus: got %d lines, want at least 100 to resolve the 1%% threshold", len(lines))
 	}
