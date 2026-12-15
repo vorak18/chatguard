@@ -1,0 +1,56 @@
+[project]
+name = "chatguard"
+version = "0.1.0"
+description = "Contextual chat moderation for GTA RP: ML training and inference"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy",
+    "scikit-learn",
+    "pandas",
+    "pyarrow",
+    "grpcio",
+    "grpcio-health-checking",
+    "protobuf",
+    "pyyaml",
+    "jsonschema",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+    "grpcio-tools",
+    "types-PyYAML",
+    "types-protobuf",
+    "types-jsonschema",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["ml/tests"]
+pythonpath = [".", "gen/python"]
+markers = [
+    "slow: long-running tests, excluded from the default run",
+    "gpu: tests that need a CUDA device",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["gen", "var"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ml", "benchmarks"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "gen/python"
+explicit_package_bases = true
+exclude = ["^gen/", "^var/"]
