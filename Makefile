@@ -6,10 +6,10 @@ PROTO_DIR := proto
 PROTO_FILES := $(PROTO_DIR)/chatguard/v1/inference.proto
 PY_STUB_OUT := gen/python
 MYPY_TARGETS := ml $(if $(wildcard benchmarks/*.py benchmarks/*/*.py),benchmarks)
-FUZZ_PKGS := ./internal/deobfuscator ./internal/profanity
+FUZZ_TARGETS := FuzzNormalizeIdempotent:./internal/deobfuscator FuzzFind:./internal/profanity
 FUZZ_TIME ?= 60s
 
-.PHONY: setup doctor proto test-go test-ml test lint fuzz
+.PHONY: setup doctor proto test-go test-ml test lint fuzz perf
 
 setup:
 	uv sync
@@ -59,7 +59,10 @@ lint:
 	uv run mypy --strict $(MYPY_TARGETS)
 
 fuzz:
-	@for pkg in $(FUZZ_PKGS); do \
-		if [ -d "$$pkg" ]; then go test -run '^$$' -fuzz Fuzz -fuzztime $(FUZZ_TIME) "$$pkg"; \
-		else echo "fuzz: $$pkg does not exist yet" >&2; fi; \
+	@for target in $(FUZZ_TARGETS); do \
+		go test -run '^$$' -fuzz "^$${target%%:*}\$$" -fuzztime $(FUZZ_TIME) "$${target#*:}"; \
 	done
+
+# Without -race: the budgets are for production builds.
+perf:
+	go test -tags perf -run '^TestPerf$$' -count=1 -v ./internal/deobfuscator ./internal/profanity
