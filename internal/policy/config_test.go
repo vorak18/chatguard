@@ -160,17 +160,21 @@ func TestLoadConfigRejects(t *testing.T) {
 			if raw == string(golden) {
 				t.Fatalf("fixture does not contain %q", tt.old)
 			}
-			path := filepath.Join(t.TempDir(), "policy.yaml")
-			if err := os.WriteFile(path, []byte(raw), 0o600); err != nil {
+			file, err := os.CreateTemp(t.TempDir(), "policy-*.yaml")
+			if err != nil {
+				t.Fatalf("create config: %v", err)
+			}
+			_, writeErr := file.WriteString(raw)
+			if err := errors.Join(writeErr, file.Close()); err != nil {
 				t.Fatalf("write config: %v", err)
 			}
 
-			_, err := policy.LoadConfig(path)
+			_, err = policy.LoadConfig(file.Name())
 
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Fatalf("LoadConfig error = %v, want it to mention %q", err, tt.want)
 			}
-			if !strings.Contains(err.Error(), "policy.yaml") {
+			if !strings.Contains(err.Error(), filepath.Base(file.Name())) {
 				t.Errorf("error does not name the file: %v", err)
 			}
 		})

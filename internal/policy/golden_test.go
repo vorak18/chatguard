@@ -1,7 +1,6 @@
 package policy_test
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"os"
@@ -65,25 +64,20 @@ func newEngine(t testing.TB) *policy.Engine {
 
 func loadDecisionCases(t testing.TB) []decisionCase {
 	t.Helper()
-	file, err := os.Open("testdata/golden/decisions.jsonl")
+	raw, err := os.ReadFile("testdata/golden/decisions.jsonl")
 	if err != nil {
-		t.Fatalf("open golden table: %v", err)
+		t.Fatalf("read golden table: %v", err)
 	}
-	defer file.Close()
 
 	var cases []decisionCase
-	lines := bufio.NewScanner(file)
-	for lines.Scan() {
-		dec := json.NewDecoder(strings.NewReader(lines.Text()))
+	for line := range strings.Lines(string(raw)) {
+		dec := json.NewDecoder(strings.NewReader(line))
 		dec.DisallowUnknownFields()
 		var c decisionCase
 		if err := dec.Decode(&c); err != nil {
-			t.Fatalf("decode %q: %v", lines.Text(), err)
+			t.Fatalf("decode %q: %v", line, err)
 		}
 		cases = append(cases, c)
-	}
-	if err := lines.Err(); err != nil {
-		t.Fatalf("read golden table: %v", err)
 	}
 	return cases
 }

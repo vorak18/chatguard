@@ -59,8 +59,10 @@ func TestEscalateLeavesInputUntouched(t *testing.T) {
 
 	engine.Escalate(policy.Decision{Reasons: reasons}, policy.History{ToxicEvents: 4})
 
-	if spare := reasons[:2][1]; spare != (policy.Reason{}) {
-		t.Errorf("Escalate wrote into the caller's backing array: %+v", spare)
+	for _, spare := range reasons[len(reasons):cap(reasons)] {
+		if spare != (policy.Reason{}) {
+			t.Errorf("Escalate wrote into the caller's backing array: %+v", spare)
+		}
 	}
 }
 
