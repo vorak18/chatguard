@@ -1,0 +1,61 @@
+{"name": "nfkc_upper", "in": "ПРИВЕТ", "want": "привет", "stages": ["nfkc"]}
+{"name": "nfkc_fullwidth", "in": "ｈｅｌｌｏ", "want": "hello", "stages": ["nfkc"]}
+{"name": "nfkc_circled", "in": "ⓟⓡⓘⓥⓔⓣ", "want": "privet", "stages": ["nfkc"]}
+{"name": "nfkc_compose_short_i", "in": "мой", "want": "мой", "stages": ["nfkc"]}
+{"name": "yo_is_kept", "in": "Ёлка", "want": "ёлка", "stages": ["nfkc"]}
+{"name": "clean_unchanged", "in": "привет, как дела?", "want": "привет, как дела?", "stages": []}
+{"name": "inv_zwsp", "in": "при​вет", "want": "привет", "stages": ["invisible"]}
+{"name": "inv_soft_hyphen_zwj", "in": "п­ри‍вет", "want": "привет", "stages": ["invisible"]}
+{"name": "inv_bom_tail", "in": "привет﻿", "want": "привет", "stages": ["invisible"]}
+{"name": "inv_acute", "in": "при́вет", "want": "привет", "stages": ["invisible"]}
+{"name": "inv_bidi_override", "in": "п‮ривет", "want": "привет", "stages": ["invisible"]}
+{"name": "inv_variation_selector", "in": "привет️", "want": "привет", "stages": ["invisible"]}
+{"name": "inv_hangul_filler", "in": "пㅤривет", "want": "привет", "stages": ["nfkc", "invisible"]}
+{"name": "homo_latin_p_e", "in": "пpивeт", "want": "привет", "stages": ["homoglyph"]}
+{"name": "homo_zero_and_o", "in": "г0вoрю", "want": "говорю", "stages": ["homoglyph"]}
+{"name": "homo_zero", "in": "п0лиция", "want": "полиция", "stages": ["homoglyph"]}
+{"name": "homo_four", "in": "ко4ерга", "want": "кочерга", "stages": ["homoglyph"]}
+{"name": "homo_at", "in": "м@шина", "want": "машина", "stages": ["homoglyph"]}
+{"name": "homo_dollar", "in": "ма$ка", "want": "маска", "stages": ["homoglyph"]}
+{"name": "homo_upper_latin", "in": "ПPИBET", "want": "привет", "stages": ["nfkc", "homoglyph"]}
+{"name": "homo_greek_omicron", "in": "οтвет", "want": "ответ", "stages": ["homoglyph"]}
+{"name": "homo_fully_latin_in_cyrillic_context", "in": "я люблю mama", "want": "я люблю мама", "stages": ["homoglyph"]}
+{"name": "homo_unmapped_latin_letter_blocks_word", "in": "прuвет", "want": "прuвет", "stages": []}
+{"name": "homo_vip_prefix_untouched", "in": "VIPка", "want": "vipка", "stages": ["nfkc"]}
+{"name": "homo_dm_suffix_untouched", "in": "DMшник", "want": "dmшник", "stages": ["nfkc"]}
+{"name": "homo_digits_not_between_letters", "in": "50к", "want": "50к", "stages": []}
+{"name": "homo_ordinal_untouched", "in": "3-й", "want": "3-й", "stages": []}
+{"name": "homo_latin_word_needs_cyrillic_majority", "in": "купил make", "want": "купил make", "stages": []}
+{"name": "homo_latin_text_untouched", "in": "take make", "want": "take make", "stages": []}
+{"name": "homo_short_latin_word_untouched", "in": "я видел cop", "want": "я видел cop", "stages": []}
+{"name": "join_space", "in": "п р и в е т", "want": "привет", "stages": ["join"]}
+{"name": "join_hyphen", "in": "п-р-и-в-е-т", "want": "привет", "stages": ["join"]}
+{"name": "join_underscore", "in": "п_р_и_в_е_т", "want": "привет", "stages": ["join"]}
+{"name": "join_asterisk", "in": "п*р*и*в*е*т", "want": "привет", "stages": ["join"]}
+{"name": "join_dot_keeps_tail", "in": "п.р.и.в.е.т!!!", "want": "привет!!!", "stages": ["join"]}
+{"name": "join_inside_sentence", "in": "скажи с п а с и б о мне", "want": "скажи спасибо мне", "stages": ["join"]}
+{"name": "join_four_function_letters", "in": "к о с а", "want": "коса", "stages": ["join"]}
+{"name": "join_three_function_letters_kept", "in": "а я в", "want": "а я в", "stages": []}
+{"name": "join_conjunctions_in_sentence", "in": "и я с ним", "want": "и я с ним", "stages": []}
+{"name": "join_two_fragments_kept", "in": "т к", "want": "т к", "stages": []}
+{"name": "join_abbreviation_kept", "in": "т.к. я", "want": "т.к. я", "stages": []}
+{"name": "join_mixed_separators_kept", "in": "п р.и в", "want": "п р.и в", "stages": []}
+{"name": "join_double_separator_kept", "in": "п  р  и", "want": "п  р  и", "stages": []}
+{"name": "repeat_single_form", "in": "прииииивет", "want": "привет", "stages": ["repeat"]}
+{"name": "repeat_ne_net", "in": "нееееет", "want": "нет", "stages": ["repeat"]}
+{"name": "repeat_double_in_dictionary", "in": "класссс", "want": "класс", "stages": ["repeat"]}
+{"name": "repeat_double_inside_word", "in": "длиннннный", "want": "длинный", "stages": ["repeat"]}
+{"name": "repeat_double_leading", "in": "ссссылка", "want": "ссылка", "stages": ["repeat"]}
+{"name": "repeat_existing_double_kept", "in": "ваааанна", "want": "ванна", "stages": ["repeat"]}
+{"name": "repeat_single_letter_word", "in": "ааааа", "want": "а", "stages": ["repeat"]}
+{"name": "repeat_o", "in": "ооо", "want": "о", "stages": ["repeat"]}
+{"name": "repeat_latin_good", "in": "goooood", "want": "good", "stages": ["repeat"]}
+{"name": "repeat_latin_hello", "in": "hellllo", "want": "hello", "stages": ["repeat"]}
+{"name": "repeat_digits_and_punctuation_kept", "in": "1000 !!!!", "want": "1000 !!!!", "stages": []}
+{"name": "repeat_protected_www", "in": "www.example.com", "want": "www.example.com", "stages": []}
+{"name": "repeat_laughter_kept", "in": "ахаха", "want": "ахаха", "stages": []}
+{"name": "combo_invisible_join", "in": "п​ р и в е т", "want": "привет", "stages": ["invisible", "join"]}
+{"name": "combo_homoglyph_repeat", "in": "ПPИBEEEET", "want": "привет", "stages": ["nfkc", "homoglyph", "repeat"]}
+{"name": "empty", "in": "", "want": "", "stages": []}
+{"name": "whitespace_kept", "in": "  привет  ", "want": "  привет  ", "stages": []}
+{"name": "emoji_kept", "in": "привет 😀", "want": "привет 😀", "stages": []}
