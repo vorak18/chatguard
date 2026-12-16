@@ -2,13 +2,15 @@
 
 import json
 import subprocess
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 from ml.data.normalize import DeobfError
 
-DEFAULT_BINARY = Path("var/bin/deobf.exe")
+EXE = ".exe" if sys.platform == "win32" else ""
+DEFAULT_BINARY = Path("var/bin") / f"deobf{EXE}"
 
 
 def run_deobf(binary: Path, texts: Sequence[str], *flags: str) -> list[dict[str, Any]]:

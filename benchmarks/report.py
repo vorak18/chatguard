@@ -16,7 +16,11 @@ from typing import Any
 import jsonschema
 import yaml
 
+from benchmarks.adversarial.generate import manifest_sha256
+from ml.data.manifest import read_manifest, split_sha256
+from ml.eval.baseline_report import parameter_count
 from ml.runinfo import git_commit, hardware, utc_now
+from ml.train.baseline import MANIFEST_FILE
 
 log = logging.getLogger(__name__)
 
@@ -27,6 +31,8 @@ PARTS = ROOT / "var" / "bench" / "parts"
 # What the bench targets write themselves; every other change makes a run unreproducible.
 GENERATED = ("benchmarks/results/", "docs/img/")
 PROFILE = "ooc"
+POLICY_PATH = Path("configs/policy.yaml")
+SOURCE = "OK.ru Toxic Comments, test split"
 
 
 class RefusalError(RuntimeError):
@@ -77,6 +83,36 @@ def environment() -> dict[str, Any]:
         "go_version": go.stdout.strip(),
         "inference_backend": "onnx",
         "in_docker": False,
+    }
+
+
+def dataset_section(golden: Path, data_manifest: Path) -> dict[str, Any]:
+    manifest = json.loads(golden.read_text(encoding="utf-8"))
+    return {
+        "source": SOURCE,
+        "test_split_sha256": split_sha256(read_manifest(data_manifest), "test"),
+        "adversarial_manifest_sha256": manifest_sha256(golden),
+        "seed": manifest["seed"],
+        "n_toxic": manifest["n_toxic"],
+        "n_normal": manifest["n_normal"],
+    }
+
+
+def policy_section(policy: Policy) -> dict[str, Any]:
+    return {
+        "policy_version": policy.version,
+        "calibration_source": policy.calibration_source,
+        "profile": PROFILE,
+    }
+
+
+def model_section(model_dir: Path) -> dict[str, Any]:
+    manifest = json.loads((model_dir / MANIFEST_FILE).read_text(encoding="utf-8"))
+    return {
+        "model_id": manifest["model_id"],
+        "family": manifest["family"],
+        "normalizer_version": manifest["normalizer_version"],
+        "params": parameter_count(manifest),
     }
 
 

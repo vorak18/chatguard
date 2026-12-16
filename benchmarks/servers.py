@@ -113,7 +113,8 @@ def chatguard(binary: Path, policy: Path, ml_address: str) -> Iterator[str]:
 def model_info(address: str) -> inference_pb2.ModelInfo:
     with grpc.insecure_channel(address) as channel:
         stub = inference_pb2_grpc.ToxicityClassifierStub(channel)
-        return stub.GetModelInfo(inference_pb2.GetModelInfoRequest(), timeout=30)
+        info: inference_pb2.ModelInfo = stub.GetModelInfo(inference_pb2.GetModelInfoRequest(), timeout=30)
+        return info
 
 
 @contextmanager

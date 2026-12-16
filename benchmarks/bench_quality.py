@@ -14,7 +14,6 @@ from benchmarks.adversarial.generate import (
     NORMAL,
     SEED,
     generate,
-    manifest_sha256,
 )
 from benchmarks.adversarial.perturb import FAMILIES
 from benchmarks.deobf import DEFAULT_BINARY, normalize
@@ -31,57 +30,26 @@ from benchmarks.quality import (
 )
 from benchmarks.report import (
     PARTS,
-    PROFILE,
+    POLICY_PATH,
     RESULTS,
     Policy,
     RefusalError,
+    dataset_section,
     ensure_clean,
     environment,
+    model_section,
+    policy_section,
     publish,
     read_policy,
 )
-from ml.data.manifest import DEFAULT_MANIFEST, DEFAULT_PROCESSED, load_split, read_manifest, split_sha256
+from ml.data.manifest import DEFAULT_MANIFEST, DEFAULT_PROCESSED, load_split
 from ml.data.normalize import deobf_version
-from ml.eval.baseline_report import parameter_count
 from ml.server.backends import BERT_MODELS_DIR, newest_model_dir
-from ml.train.baseline import MANIFEST_FILE
 
 log = logging.getLogger("benchmarks.quality")
 
 BASELINE_MODELS_DIR = Path("var/models/baseline")
-POLICY_PATH = Path("configs/policy.yaml")
 LEXICON_CORPORA = Path("internal/profanity/testdata/golden")
-SOURCE = "OK.ru Toxic Comments, test split"
-
-
-def dataset_section(golden: Path, data_manifest: Path) -> dict[str, Any]:
-    manifest = json.loads(golden.read_text(encoding="utf-8"))
-    return {
-        "source": SOURCE,
-        "test_split_sha256": split_sha256(read_manifest(data_manifest), "test"),
-        "adversarial_manifest_sha256": manifest_sha256(golden),
-        "seed": manifest["seed"],
-        "n_toxic": manifest["n_toxic"],
-        "n_normal": manifest["n_normal"],
-    }
-
-
-def policy_section(policy: Policy) -> dict[str, Any]:
-    return {
-        "policy_version": policy.version,
-        "calibration_source": policy.calibration_source,
-        "profile": PROFILE,
-    }
-
-
-def model_section(model_dir: Path) -> dict[str, Any]:
-    manifest = json.loads((model_dir / MANIFEST_FILE).read_text(encoding="utf-8"))
-    return {
-        "model_id": manifest["model_id"],
-        "family": manifest["family"],
-        "normalizer_version": manifest["normalizer_version"],
-        "params": parameter_count(manifest),
-    }
 
 
 def score_model(
