@@ -2,6 +2,9 @@
 # `make calibrate` (ml/eval/calibrate.py) writes the thresholds and the calibration block
 # from the validation split; do not edit them by hand. The benchmark refuses to run while
 # calibration.source is "uncalibrated".
+# calibration.targets.*.fpr is the share of val negatives on which the whole set may fire,
+# that is, on which any of its labels reaches its threshold. Negatives are NORMAL rows; for
+# ic also rows labelled INSULT only. ml/reports/calibration.json records the outcome.
 # Business rules are enforced by policy.Validate, not by this file.
 version: 1
 
@@ -10,9 +13,9 @@ calibration:
   model_id: "rubert_tiny2-20261216T092328Z"
   val_split_sha256: "002ecad0607330c0b2856ad760643a7e2c3c145a16f7192123c9247c7b2c864f"
   targets:
-    rp_command: { fpr: 0.05 }
+    rp_command: { fpr: 0.02 }
     ooc: { fpr: 0.01 }
-    ic: { fpr: 0.005 }
+    ic: { fpr: 0.01 }
     escalation: { fpr: 0.01 }
 
 limits:
