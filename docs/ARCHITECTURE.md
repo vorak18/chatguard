@@ -26,7 +26,7 @@ flowchart LR
 1. `policy.ParseChannel(text, hint)` — канал и тело без команды (`/me достал ствол` → `rp_command`, `достал ствол`).
 2. `deobfuscator.Normalize(body)`.
 3. `profanity.Find(normalized)` — найденные матерные токены.
-4. `mlclient.Classify(ctx, normalized)` — вызов попадает в общий батч.
+4. `mlclient.Classify(ctx, normalized)` — вызов попадает в общий батч. NFKC удлиняет текст до 11 раз (U+FDFA даёт 18 букв), поэтому текст, который модель отклоняет как слишком длинный (`ErrTextTooLong`), делится пополам по пробелу у середины и оценивается по частям; по каждой метке берётся максимум.
 5. `policy.Decide(channel, scores, profane, mlErr)` — базовое решение канала.
 6. `window.Record(playerID, decision.Toxic, now)` — статистика окна, включая текущее сообщение.
 7. `policy.Escalate(decision, stats)` — серийная токсичность даёт `admin_alert`, но не автомут.
