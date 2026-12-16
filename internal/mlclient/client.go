@@ -212,16 +212,19 @@ func (c *Client) Classify(ctx context.Context, text string) (Prediction, error) 
 	if !ok {
 		return Prediction{}, ErrUnavailable
 	}
+	// Under overload most calls meet a full queue; refusing them before the
+	// budget timer is made keeps the refusal as cheap as the queue check. The
+	// select below still decides when another call takes or frees a place.
+	if len(c.queue) == cap(c.queue) {
+		return c.refuseOverloaded(probe)
+	}
 	ctx, cancel := context.WithTimeout(ctx, c.cfg.CallTimeout)
 	defer cancel()
 	cl := &call{ctx: ctx, text: text, probe: probe, result: make(chan result, 1)}
 	select {
 	case c.queue <- cl:
 	default:
-		if probe {
-			c.breaker.abandonProbe()
-		}
-		return Prediction{}, ErrOverloaded
+		return c.refuseOverloaded(probe)
 	}
 
 	select {
@@ -409,6 +412,13 @@ func (c *Client) send(batch []*call) {
 		}
 		cl.result <- result{pred: Prediction{Obscenity: p.GetObscenity(), Insult: p.GetInsult(), Threat: p.GetThreat()}}
 	}
+}
+
+func (c *Client) refuseOverloaded(probe bool) (Prediction, error) {
+	if probe {
+		c.breaker.abandonProbe()
+	}
+	return Prediction{}, ErrOverloaded
 }
 
 // live reports whether cl still has budget left. A dropped probe frees the
