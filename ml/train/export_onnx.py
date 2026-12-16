@@ -65,6 +65,8 @@ def export_onnx(model_dir: Path, processed_dir: Path, data_manifest_path: Path) 
         dynamo=True,
         dynamic_shapes=tuple({0: batch, 1: sequence} for _ in INPUT_NAMES),
         external_data=False,
+        # The progress lines of the exporter contain emoji and crash a cp1251 console.
+        verbose=False,
     )
 
     entry: dict[str, Any] = {"file": ONNX_FILE, "sha256": file_sha256(onnx_path), "opset": OPSET}
