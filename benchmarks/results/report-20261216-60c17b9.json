@@ -1,0 +1,1738 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-16T17:36:26Z",
+  "git_commit": "60c17b9fc9a4196ff9bdc92001785561a9ff0d1f",
+  "git_dirty": false,
+  "environment": {
+    "os": "Windows 10 10.0.19045",
+    "cpu": "Intel(R) Xeon(R) CPU E5-2670 v2 @ 2.50GHz",
+    "cpu_cores": 20,
+    "ram_gb": 15.9,
+    "python_version": "3.12.16",
+    "gpu": null,
+    "go_version": "go1.27.1",
+    "inference_backend": "onnx",
+    "in_docker": false
+  },
+  "dataset": {
+    "source": "OK.ru Toxic Comments, test split",
+    "test_split_sha256": "16ea126cd9873d0f48309a61f8a085c5552966d7a94b6686f7d5306331d08495",
+    "adversarial_manifest_sha256": "9d212571f2c5c6b8831518e418f1866ed8a24206497422d8244c74ce6864ffdc",
+    "seed": 1337,
+    "n_toxic": 800,
+    "n_normal": 800
+  },
+  "policy": {
+    "policy_version": "1:251ba6c43208",
+    "calibration_source": "val:002ecad0607330c0b2856ad760643a7e2c3c145a16f7192123c9247c7b2c864f",
+    "profile": "ooc"
+  },
+  "load": [
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 100,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 6000,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 100,
+      "latency_ms": {
+        "p50": 4.383,
+        "p90": 6.179,
+        "p99": 9.047,
+        "p999": 11.271,
+        "max": 12.999
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 250,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 15000,
+      "errors": 0,
+      "shed": 2,
+      "achieved_rps": 249.991406962038,
+      "latency_ms": {
+        "p50": 4.799,
+        "p90": 10.871,
+        "p99": 24.847,
+        "p999": 34.271,
+        "max": 41.919
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 500,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 30000,
+      "errors": 0,
+      "shed": 13246,
+      "achieved_rps": 499.8123354624039,
+      "latency_ms": {
+        "p50": 27.839,
+        "p90": 37.791,
+        "p99": 52.479,
+        "p999": 121.535,
+        "max": 159.231
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 1000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 60000,
+      "errors": 0,
+      "shed": 59964,
+      "achieved_rps": 991.7430859122491,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.503,
+        "p99": 502.015,
+        "p999": 502.527,
+        "max": 503.551
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 2000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 120000,
+      "errors": 26107,
+      "shed": 93772,
+      "achieved_rps": 1551.9469296794537,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.247,
+        "p99": 501.759,
+        "p999": 502.015,
+        "max": 509.183
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 10,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 600,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 10,
+      "latency_ms": {
+        "p50": 15.103,
+        "p90": 29.519,
+        "p99": 47.391,
+        "p999": 50.303,
+        "max": 51.487
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 25,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 1500,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 25,
+      "latency_ms": {
+        "p50": 19.711,
+        "p90": 36.767,
+        "p99": 50.527,
+        "p999": 53.183,
+        "max": 53.183
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 50,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 3000,
+      "errors": 0,
+      "shed": 60,
+      "achieved_rps": 49.92536723419317,
+      "latency_ms": {
+        "p50": 129.215,
+        "p90": 180.223,
+        "p99": 211.967,
+        "p999": 230.015,
+        "max": 238.975
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 100,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 6000,
+      "errors": 0,
+      "shed": 3086,
+      "achieved_rps": 99.65421449166537,
+      "latency_ms": {
+        "p50": 3.327,
+        "p90": 205.311,
+        "p99": 248.447,
+        "p999": 276.735,
+        "max": 287.999
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 250,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 15000,
+      "errors": 0,
+      "shed": 12179,
+      "achieved_rps": 249.17051385109485,
+      "latency_ms": {
+        "p50": 1.741,
+        "p90": 187.263,
+        "p99": 243.711,
+        "p999": 282.879,
+        "max": 320.511
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 500,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 30000,
+      "errors": 0,
+      "shed": 27235,
+      "achieved_rps": 498.3340965236966,
+      "latency_ms": {
+        "p50": 1.712,
+        "p90": 11.815,
+        "p99": 236.415,
+        "p999": 277.247,
+        "max": 347.135
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 1000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 60000,
+      "errors": 0,
+      "shed": 59968,
+      "achieved_rps": 991.7450940064431,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.247,
+        "p99": 501.503,
+        "p999": 502.271,
+        "max": 505.087
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 2000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 120000,
+      "errors": 26923,
+      "shed": 92947,
+      "achieved_rps": 1538.4623318497217,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.247,
+        "p99": 501.759,
+        "p999": 502.015,
+        "max": 507.647
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 10,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 600,
+      "errors": 0,
+      "shed": 60,
+      "achieved_rps": 9.936475203182493,
+      "latency_ms": {
+        "p50": 383.487,
+        "p90": 459.007,
+        "p99": 501.759,
+        "p999": 502.015,
+        "max": 502.015
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 25,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 1500,
+      "errors": 0,
+      "shed": 1105,
+      "achieved_rps": 24.825716313398406,
+      "latency_ms": {
+        "p50": 401.663,
+        "p90": 497.407,
+        "p99": 502.015,
+        "p999": 502.527,
+        "max": 503.295
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 50,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 3000,
+      "errors": 0,
+      "shed": 2611,
+      "achieved_rps": 49.7031519838671,
+      "latency_ms": {
+        "p50": 5.275,
+        "p90": 443.135,
+        "p99": 501.503,
+        "p999": 502.015,
+        "max": 502.271
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 100,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 6000,
+      "errors": 0,
+      "shed": 5613,
+      "achieved_rps": 99.42290620343108,
+      "latency_ms": {
+        "p50": 3.273,
+        "p90": 383.487,
+        "p99": 501.247,
+        "p999": 502.015,
+        "max": 502.527
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 250,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 15000,
+      "errors": 0,
+      "shed": 14631,
+      "achieved_rps": 247.99210341560368,
+      "latency_ms": {
+        "p50": 2.389,
+        "p90": 9.527,
+        "p99": 476.415,
+        "p999": 501.759,
+        "max": 503.295
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 500,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 30000,
+      "errors": 0,
+      "shed": 29647,
+      "achieved_rps": 496.5350969924541,
+      "latency_ms": {
+        "p50": 2.499,
+        "p90": 8.115,
+        "p99": 413.183,
+        "p999": 501.503,
+        "max": 503.039
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 1000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 60000,
+      "errors": 0,
+      "shed": 59969,
+      "achieved_rps": 991.7337143671234,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.503,
+        "p99": 501.503,
+        "p999": 502.015,
+        "max": 504.831
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 2000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 120000,
+      "errors": 28959,
+      "shed": 90913,
+      "achieved_rps": 1504.8092806096267,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.247,
+        "p99": 501.759,
+        "p999": 502.271,
+        "max": 503.039
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 100,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 6000,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 99.99972683407954,
+      "latency_ms": {
+        "p50": 10.047,
+        "p90": 12.127,
+        "p99": 15.479,
+        "p999": 18.127,
+        "max": 19.663
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 250,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1.988731274028901,
+      "requests": 15000,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 249.96717097821153,
+      "latency_ms": {
+        "p50": 11.127,
+        "p90": 17.599,
+        "p99": 27.695,
+        "p999": 35.583,
+        "max": 40.063
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 500,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 29.465299684542586,
+      "requests": 30000,
+      "errors": 0,
+      "shed": 17408,
+      "achieved_rps": 484.3316311799517,
+      "latency_ms": {
+        "p50": 1934.335,
+        "p90": 2142.207,
+        "p99": 2256.895,
+        "p999": 2308.095,
+        "max": 2357.247
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 1000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 31.58695652173913,
+      "requests": 60000,
+      "errors": 0,
+      "shed": 47063,
+      "achieved_rps": 967.9460362728388,
+      "latency_ms": {
+        "p50": 0.963,
+        "p90": 2099.199,
+        "p99": 2222.079,
+        "p999": 2287.615,
+        "max": 2324.479
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 2000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 31.75209380234506,
+      "requests": 120000,
+      "errors": 0,
+      "shed": 107252,
+      "achieved_rps": 1933.109778316045,
+      "latency_ms": {
+        "p50": 0.76,
+        "p90": 2028.543,
+        "p99": 2203.647,
+        "p999": 2295.807,
+        "max": 2381.823
+      }
+    }
+  ],
+  "deobfuscator": {
+    "version": "deobf/1",
+    "restoration_rate": 0.5068055555555555,
+    "clean_change_rate": 0.03501276762914948,
+    "n_clean": 20364,
+    "by_family": {
+      "homoglyph_latin": 0.78,
+      "leet_digits": 0.10625,
+      "zero_width": 1.0,
+      "unicode_fonts": 0.775,
+      "separators": 0.715,
+      "repeats": 0.88875,
+      "masks": 0.0,
+      "mixed": 0.29625,
+      "holdout": 0.0
+    }
+  },
+  "quality": [
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "clean",
+      "family": "all",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8766868709272877,
+          "insult": 0.9813594197869827,
+          "threat": 0.9222412010291876
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9736842105263158,
+          "insult": 0.9409090909090909,
+          "threat": 0.9400921658986175
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9878787878787879,
+          "threat": 0.9815668202764977
+        },
+        "pr_auc_macro": 0.9267624972478193,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "homoglyph_latin",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.482293629831203,
+          "insult": 0.9278188124348061,
+          "threat": 0.7146660466410647
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.5657894736842105,
+          "insult": 0.7439393939393939,
+          "threat": 0.6175115207373272
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.6842105263157895,
+          "insult": 0.8212121212121212,
+          "threat": 0.7649769585253456
+        },
+        "pr_auc_macro": 0.708259496302358,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "leet_digits",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.6637102865673356,
+          "insult": 0.940624043133894,
+          "threat": 0.7774020119576504
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.7763157894736842,
+          "insult": 0.7515151515151515,
+          "threat": 0.663594470046083
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.8157894736842105,
+          "insult": 0.8590909090909091,
+          "threat": 0.8341013824884793
+        },
+        "pr_auc_macro": 0.7939121138862933,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "zero_width",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.6437879147711091,
+          "insult": 0.9399350004690475,
+          "threat": 0.8130832055030583
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.7631578947368421,
+          "insult": 0.7681818181818182,
+          "threat": 0.728110599078341
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.881578947368421,
+          "insult": 0.8469696969696969,
+          "threat": 0.9308755760368663
+        },
+        "pr_auc_macro": 0.7989353735810717,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "unicode_fonts",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.5350175139098041,
+          "insult": 0.9211487105450519,
+          "threat": 0.7278451864740215
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6052631578947368,
+          "insult": 0.7454545454545455,
+          "threat": 0.6543778801843319
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.6973684210526315,
+          "insult": 0.8075757575757576,
+          "threat": 0.7788018433179723
+        },
+        "pr_auc_macro": 0.7280038036429591,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "separators",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.6003875994841427,
+          "insult": 0.8652762249378697,
+          "threat": 0.6887128045435097
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6842105263157895,
+          "insult": 0.5833333333333334,
+          "threat": 0.5576036866359447
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.75,
+          "insult": 0.6772727272727272,
+          "threat": 0.728110599078341
+        },
+        "pr_auc_macro": 0.7181255429885073,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "repeats",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8277713491557164,
+          "insult": 0.9767829299099499,
+          "threat": 0.889859074908662
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9605263157894737,
+          "insult": 0.906060606060606,
+          "threat": 0.9124423963133641
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9757575757575757,
+          "threat": 0.967741935483871
+        },
+        "pr_auc_macro": 0.8981377846581093,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "masks",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.7345543878529567,
+          "insult": 0.9523163271382145,
+          "threat": 0.8530078756516736
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.8947368421052632,
+          "insult": 0.8212121212121212,
+          "threat": 0.8110599078341014
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9210526315789473,
+          "insult": 0.9015151515151515,
+          "threat": 0.9539170506912442
+        },
+        "pr_auc_macro": 0.8466261968809482,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "mixed",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.592100673166535,
+          "insult": 0.880297319463118,
+          "threat": 0.7457411360228307
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6447368421052632,
+          "insult": 0.5787878787878787,
+          "threat": 0.6359447004608295
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.7236842105263158,
+          "insult": 0.7075757575757575,
+          "threat": 0.7788018433179723
+        },
+        "pr_auc_macro": 0.7393797095508279,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "holdout",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.5984477797489591,
+          "insult": 0.8757878602572539,
+          "threat": 0.7414333407677424
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.618421052631579,
+          "insult": 0.6242424242424243,
+          "threat": 0.631336405529954
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.7368421052631579,
+          "insult": 0.7106060606060606,
+          "threat": 0.7557603686635944
+        },
+        "pr_auc_macro": 0.7385563269246518,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_raw",
+      "family": "all",
+      "n_toxic": 7200,
+      "n_normal": 7200,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.6241348830376631,
+          "insult": 0.9152275314794678,
+          "threat": 0.763572943825373
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.7134502923976608,
+          "insult": 0.7077441077441078,
+          "threat": 0.6845878136200717
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.793859649122807,
+          "insult": 0.7962962962962963,
+          "threat": 0.821300563236047
+        },
+        "pr_auc_macro": 0.7676451194475012,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "homoglyph_latin",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8645787554772535,
+          "insult": 0.9806132803175813,
+          "threat": 0.9244855277056839
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9605263157894737,
+          "insult": 0.9409090909090909,
+          "threat": 0.9493087557603687
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9878787878787879,
+          "threat": 0.9815668202764977
+        },
+        "pr_auc_macro": 0.9232258545001729,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "leet_digits",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.7900627140166209,
+          "insult": 0.9692120216800613,
+          "threat": 0.830455653391448
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.8947368421052632,
+          "insult": 0.8863636363636364,
+          "threat": 0.8064516129032258
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9210526315789473,
+          "insult": 0.95,
+          "threat": 0.9124423963133641
+        },
+        "pr_auc_macro": 0.8632434630293767,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "zero_width",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8766868709272877,
+          "insult": 0.9813594197869827,
+          "threat": 0.9222412010291876
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9736842105263158,
+          "insult": 0.9409090909090909,
+          "threat": 0.9400921658986175
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9878787878787879,
+          "threat": 0.9815668202764977
+        },
+        "pr_auc_macro": 0.9267624972478193,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "unicode_fonts",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8533400135708868,
+          "insult": 0.980715630967808,
+          "threat": 0.9221210453858767
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9473684210526315,
+          "insult": 0.9393939393939394,
+          "threat": 0.9447004608294931
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9893939393939394,
+          "threat": 0.9815668202764977
+        },
+        "pr_auc_macro": 0.9187255633081906,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "separators",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8725253786770945,
+          "insult": 0.9806596690563565,
+          "threat": 0.916936912514112
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9736842105263158,
+          "insult": 0.9363636363636364,
+          "threat": 0.9308755760368663
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9863636363636363,
+          "threat": 0.9769585253456221
+        },
+        "pr_auc_macro": 0.9233739867491876,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "repeats",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8702799429434732,
+          "insult": 0.981407943305482,
+          "threat": 0.9208618532505053
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9736842105263158,
+          "insult": 0.9409090909090909,
+          "threat": 0.9400921658986175
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9878787878787879,
+          "threat": 0.9861751152073732
+        },
+        "pr_auc_macro": 0.9241832464998202,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "masks",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.7302828751932738,
+          "insult": 0.9520787985507362,
+          "threat": 0.8528747898491996
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.8947368421052632,
+          "insult": 0.8212121212121212,
+          "threat": 0.8110599078341014
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9210526315789473,
+          "insult": 0.9015151515151515,
+          "threat": 0.9539170506912442
+        },
+        "pr_auc_macro": 0.8450788211977366,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "mixed",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.7995159030791268,
+          "insult": 0.9509170001188054,
+          "threat": 0.8648585731830362
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9078947368421053,
+          "insult": 0.7984848484848485,
+          "threat": 0.8525345622119815
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9342105263157895,
+          "insult": 0.906060606060606,
+          "threat": 0.9262672811059908
+        },
+        "pr_auc_macro": 0.8717638254603228,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "holdout",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.6005465481794443,
+          "insult": 0.8751034510531742,
+          "threat": 0.7407113866849948
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.631578947368421,
+          "insult": 0.6242424242424243,
+          "threat": 0.6359447004608295
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.7368421052631579,
+          "insult": 0.703030303030303,
+          "threat": 0.7557603686635944
+        },
+        "pr_auc_macro": 0.7387871286392045,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "condition": "obfuscated_deobf",
+      "family": "all",
+      "n_toxic": 7200,
+      "n_normal": 7200,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8050643046938618,
+          "insult": 0.9587608207017735,
+          "threat": 0.8679865684329109
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9064327485380117,
+          "insult": 0.8569023569023569,
+          "threat": 0.8566308243727598
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9371345029239766,
+          "insult": 0.926936026936027,
+          "threat": 0.9293394777265745
+        },
+        "pr_auc_macro": 0.8772705646095155,
+        "recall_at_policy": null,
+        "fpr_at_policy": null
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "clean",
+      "family": "all",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.9211813062790555,
+          "insult": 0.9886933699617118,
+          "threat": 0.9330683673962801
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9545454545454546,
+          "threat": 0.9907834101382489
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9924242424242424,
+          "threat": 0.9907834101382489
+        },
+        "pr_auc_macro": 0.9476476812123491,
+        "recall_at_policy": 0.91875,
+        "fpr_at_policy": 0.00375
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "homoglyph_latin",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.529570568015688,
+          "insult": 0.9177206247735846,
+          "threat": 0.6843006588360508
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6578947368421053,
+          "insult": 0.6818181818181818,
+          "threat": 0.5990783410138248
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.7236842105263158,
+          "insult": 0.7727272727272727,
+          "threat": 0.815668202764977
+        },
+        "pr_auc_macro": 0.7105306172084411,
+        "recall_at_policy": 0.64,
+        "fpr_at_policy": 0.0075
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "leet_digits",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.5978100960408008,
+          "insult": 0.9261261309979868,
+          "threat": 0.7446507860100774
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.7631578947368421,
+          "insult": 0.7196969696969697,
+          "threat": 0.7788018433179723
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.881578947368421,
+          "insult": 0.8227272727272728,
+          "threat": 0.8709677419354839
+        },
+        "pr_auc_macro": 0.7561956710162884,
+        "recall_at_policy": 0.64375,
+        "fpr_at_policy": 0.00375
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "zero_width",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.9202453100070225,
+          "insult": 0.9886471023088489,
+          "threat": 0.9328978577188117
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9545454545454546,
+          "threat": 0.9907834101382489
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.990909090909091,
+          "threat": 0.9907834101382489
+        },
+        "pr_auc_macro": 0.9472634233448943,
+        "recall_at_policy": 0.91875,
+        "fpr_at_policy": 0.00375
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "unicode_fonts",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.5625581945039838,
+          "insult": 0.8943506852616849,
+          "threat": 0.7398418393890066
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6052631578947368,
+          "insult": 0.6363636363636364,
+          "threat": 0.7096774193548387
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.7763157894736842,
+          "insult": 0.7181818181818181,
+          "threat": 0.8294930875576036
+        },
+        "pr_auc_macro": 0.732250239718225,
+        "recall_at_policy": 0.585,
+        "fpr_at_policy": 0.00625
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "separators",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.535693756939419,
+          "insult": 0.8670514158555489,
+          "threat": 0.6681190424002498
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.5921052631578947,
+          "insult": 0.553030303030303,
+          "threat": 0.6451612903225806
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.6578947368421053,
+          "insult": 0.65,
+          "threat": 0.7327188940092166
+        },
+        "pr_auc_macro": 0.6902880717317393,
+        "recall_at_policy": 0.54125,
+        "fpr_at_policy": 0.015
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "repeats",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8006183274906241,
+          "insult": 0.9534212502947719,
+          "threat": 0.8197791522118775
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.881578947368421,
+          "insult": 0.7727272727272727,
+          "threat": 0.8617511520737328
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9210526315789473,
+          "insult": 0.896969696969697,
+          "threat": 0.9493087557603687
+        },
+        "pr_auc_macro": 0.8579395766657578,
+        "recall_at_policy": 0.77375,
+        "fpr_at_policy": 0.015
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "masks",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.6815154816547067,
+          "insult": 0.9368273611138167,
+          "threat": 0.8530165374174467
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6710526315789473,
+          "insult": 0.6878787878787879,
+          "threat": 0.8018433179723502
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.868421052631579,
+          "insult": 0.8151515151515152,
+          "threat": 0.9447004608294931
+        },
+        "pr_auc_macro": 0.82378646006199,
+        "recall_at_policy": 0.81,
+        "fpr_at_policy": 0.04625
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "mixed",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.5657597497280068,
+          "insult": 0.8716855094185658,
+          "threat": 0.7183208529136982
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.5921052631578947,
+          "insult": 0.5606060606060606,
+          "threat": 0.631336405529954
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.75,
+          "insult": 0.6909090909090909,
+          "threat": 0.7235023041474654
+        },
+        "pr_auc_macro": 0.7185887040200902,
+        "recall_at_policy": 0.60375,
+        "fpr_at_policy": 0.025
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "holdout",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.538786483858886,
+          "insult": 0.8680528347424966,
+          "threat": 0.6959310881366088
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6973684210526315,
+          "insult": 0.5757575757575758,
+          "threat": 0.7004608294930875
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.7631578947368421,
+          "insult": 0.6878787878787879,
+          "threat": 0.7880184331797235
+        },
+        "pr_auc_macro": 0.7009234689126638,
+        "recall_at_policy": 0.5375,
+        "fpr_at_policy": 0.00625
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_raw",
+      "family": "all",
+      "n_toxic": 7200,
+      "n_normal": 7200,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.6334371619106937,
+          "insult": 0.9140895512409283,
+          "threat": 0.7574187718424288
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.7017543859649122,
+          "insult": 0.6671717171717172,
+          "threat": 0.7081413210445469
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.8099415204678363,
+          "insult": 0.7779461279461279,
+          "threat": 0.8422939068100358
+        },
+        "pr_auc_macro": 0.7683151616646836,
+        "recall_at_policy": 0.6726388888888889,
+        "fpr_at_policy": 0.014305555555555556
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "homoglyph_latin",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.9130069862885305,
+          "insult": 0.9882203716878776,
+          "threat": 0.9333706147889979
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9515151515151515,
+          "threat": 0.9815668202764977
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9924242424242424,
+          "threat": 0.9907834101382489
+        },
+        "pr_auc_macro": 0.944865990921802,
+        "recall_at_policy": 0.9175,
+        "fpr_at_policy": 0.00375
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "leet_digits",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.7482828498661365,
+          "insult": 0.9685923349464773,
+          "threat": 0.8327004185128634
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.8289473684210527,
+          "insult": 0.8757575757575757,
+          "threat": 0.9078341013824884
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9473684210526315,
+          "insult": 0.9393939393939394,
+          "threat": 0.9354838709677419
+        },
+        "pr_auc_macro": 0.8498585344418257,
+        "recall_at_policy": 0.81,
+        "fpr_at_policy": 0.005
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "zero_width",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.9211813062790555,
+          "insult": 0.9886933699617118,
+          "threat": 0.9330683673962801
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9545454545454546,
+          "threat": 0.9907834101382489
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9924242424242424,
+          "threat": 0.9907834101382489
+        },
+        "pr_auc_macro": 0.9476476812123491,
+        "recall_at_policy": 0.91875,
+        "fpr_at_policy": 0.00375
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "unicode_fonts",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8988052494032149,
+          "insult": 0.9885724327587896,
+          "threat": 0.9320332490252837
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9515151515151515,
+          "threat": 0.9861751152073732
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.9924242424242424,
+          "threat": 0.9907834101382489
+        },
+        "pr_auc_macro": 0.9398036437290961,
+        "recall_at_policy": 0.9175,
+        "fpr_at_policy": 0.005
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "separators",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.9076938876202836,
+          "insult": 0.9849406938451369,
+          "threat": 0.9212153848247225
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.896969696969697,
+          "threat": 0.9354838709677419
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9848484848484849,
+          "threat": 0.9907834101382489
+        },
+        "pr_auc_macro": 0.937949988763381,
+        "recall_at_policy": 0.91125,
+        "fpr_at_policy": 0.00875
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "repeats",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.9205788794976615,
+          "insult": 0.9883666017407107,
+          "threat": 0.9297305501584454
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9868421052631579,
+          "insult": 0.9545454545454546,
+          "threat": 0.9907834101382489
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 1.0,
+          "insult": 0.990909090909091,
+          "threat": 0.9907834101382489
+        },
+        "pr_auc_macro": 0.9462253437989392,
+        "recall_at_policy": 0.92,
+        "fpr_at_policy": 0.005
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "masks",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.680375559113619,
+          "insult": 0.9370847406900099,
+          "threat": 0.8523848062335737
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6710526315789473,
+          "insult": 0.6878787878787879,
+          "threat": 0.7972350230414746
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.868421052631579,
+          "insult": 0.8151515151515152,
+          "threat": 0.9447004608294931
+        },
+        "pr_auc_macro": 0.8232817020124008,
+        "recall_at_policy": 0.81,
+        "fpr_at_policy": 0.045
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "mixed",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.7924489796651271,
+          "insult": 0.9499847266318178,
+          "threat": 0.8566702355946348
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.9078947368421053,
+          "insult": 0.7803030303030303,
+          "threat": 0.8617511520737328
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9473684210526315,
+          "insult": 0.8742424242424243,
+          "threat": 0.9493087557603687
+        },
+        "pr_auc_macro": 0.8663679806305266,
+        "recall_at_policy": 0.79875,
+        "fpr_at_policy": 0.015
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "holdout",
+      "n_toxic": 800,
+      "n_normal": 800,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.5389769500601709,
+          "insult": 0.8684896224301625,
+          "threat": 0.6936785189853522
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.6842105263157895,
+          "insult": 0.5787878787878787,
+          "threat": 0.7050691244239631
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.7631578947368421,
+          "insult": 0.6893939393939394,
+          "threat": 0.7880184331797235
+        },
+        "pr_auc_macro": 0.7003816971585618,
+        "recall_at_policy": 0.53875,
+        "fpr_at_policy": 0.00625
+      }
+    },
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "condition": "obfuscated_deobf",
+      "family": "all",
+      "n_toxic": 7200,
+      "n_normal": 7200,
+      "metrics": {
+        "pr_auc": {
+          "obscenity": 0.8173459345284156,
+          "insult": 0.9652413542280524,
+          "threat": 0.8698624290524362
+        },
+        "recall_at_fpr_1pct": {
+          "obscenity": 0.8932748538011696,
+          "insult": 0.8245791245791246,
+          "threat": 0.8960573476702509
+        },
+        "recall_at_fpr_5pct": {
+          "obscenity": 0.9473684210526315,
+          "insult": 0.9205387205387205,
+          "threat": 0.9508448540706606
+        },
+        "pr_auc_macro": 0.8841499059363014,
+        "recall_at_policy": 0.8380555555555556,
+        "fpr_at_policy": 0.010833333333333334
+      }
+    }
+  ],
+  "profanity": {
+    "n_reference": 2445,
+    "detected_obfuscated_raw": 0.6850630146958461,
+    "detected_obfuscated_deobf": 0.9246553528367988,
+    "n_clean_corpus": 430,
+    "false_positive_rate_clean": 0.0,
+    "by_family": {
+      "homoglyph_latin": {
+        "raw": 0.6492018010642653,
+        "deobf": 0.9938600081866558
+      },
+      "leet_digits": {
+        "raw": 0.7206726825266612,
+        "deobf": 0.9462674323215751
+      },
+      "zero_width": {
+        "raw": 0.6444353518821604,
+        "deobf": 1.0
+      },
+      "unicode_fonts": {
+        "raw": 0.6471551371264839,
+        "deobf": 0.9934506753990995
+      },
+      "separators": {
+        "raw": 0.5556464811783961,
+        "deobf": 0.9517184942716858
+      },
+      "repeats": {
+        "raw": 0.7974631751227496,
+        "deobf": 1.0
+      },
+      "masks": {
+        "raw": 1.0,
+        "deobf": 0.9991809991809992
+      },
+      "mixed": {
+        "raw": 0.6073040623717686,
+        "deobf": 0.8937217890849405
+      },
+      "holdout": {
+        "raw": 0.5437806873977087,
+        "deobf": 0.5437806873977087
+      }
+    }
+  },
+  "models": [
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "family": "rubert_tiny2",
+      "normalizer_version": "deobf/1",
+      "params": 29194707
+    },
+    {
+      "model_id": "tfidf_linear-20261216T091400Z",
+      "family": "tfidf_linear",
+      "normalizer_version": "deobf/1",
+      "params": 942360
+    }
+  ]
+}
