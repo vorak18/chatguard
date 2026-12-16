@@ -25,9 +25,26 @@ dev = [
     "types-protobuf",
     "types-jsonschema",
 ]
+train = [
+    "torch",
+    "transformers",
+    "onnx",
+    "onnxruntime",
+    "ruamel.yaml",
+]
 
 [tool.uv]
 package = false
+default-groups = ["dev", "train"]
+
+# The CUDA 12.6 builds still ship Pascal (sm_60) kernels for the GTX 1060.
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["ml/tests"]
