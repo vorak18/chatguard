@@ -6,7 +6,7 @@ import pytest
 
 from benchmarks.adversarial.perturb import FAMILIES
 from benchmarks.profanity import measure_profanity
-from benchmarks.quality import LOOKUP_NORMAL_FPR, Sample, deobfuscator_metrics, evaluate, model_quality
+from benchmarks.quality import FPR_TARGETS, Sample, deobfuscator_metrics, evaluate, model_quality
 from ml.eval.metrics import FloatArray
 
 # Columns: obscenity, insult, threat.
@@ -36,7 +36,7 @@ def test_a_model_without_calibrated_thresholds_gets_null_policy_metrics() -> Non
     assert metrics["fpr_at_policy"] is None
     assert metrics["recall_at_fpr_1pct"]["obscenity"] == 1.0
     assert metrics["pr_auc"]["obscenity"] == 1.0
-    assert LOOKUP_NORMAL_FPR == (0.01, 0.05)
+    assert FPR_TARGETS == (0.01, 0.05)
 
 
 def test_thresholds_are_compared_in_float32_like_the_service_does() -> None:
