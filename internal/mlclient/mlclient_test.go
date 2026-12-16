@@ -387,8 +387,6 @@ func TestCallsCancelledBeforeSendCauseNoRPC(t *testing.T) {
 
 // TestQueueOverflowFailsFast runs on the real clock: the point is the wall
 // time of a refused call.
-// TestQueueOverflowFailsFast runs on the real clock: the point is the wall
-// time of a refused call.
 func TestQueueOverflowFailsFast(t *testing.T) {
 	const queue = 2
 	release := make(chan struct{})
@@ -421,9 +419,9 @@ func TestQueueOverflowFailsFast(t *testing.T) {
 
 	first := classifyAsync(t.Context(), c, "first")
 	<-arrived
-	// The server holds the first batch, the batcher then holds one call waiting
-	// for a slot and the queue takes the rest. A filler times out on its own
-	// context but keeps its place until the batcher sends it, which cannot
+	// The server holds the first batch, the batcher then holds one call that
+	// waits for a slot, and the queue takes the rest. A filler times out on its
+	// own context but keeps its place until the batcher sends it, which cannot
 	// happen while the server is blocked.
 	for accepted := 0; ; accepted++ {
 		if accepted > 1+queue {
@@ -488,18 +486,92 @@ func TestBatchDeadlineIsEarliestCallerDeadline(t *testing.T) {
 	})
 }
 
-func TestCallTimeoutBoundsRPCWithoutCallerDeadline(t *testing.T) {
+func TestCallTimeoutCountsFromQueueing(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		const callTimeout = 300 * time.Millisecond
+		const callTimeout, maxWait = 300 * time.Millisecond, 20 * time.Millisecond
 		s := newFakeServer()
-		c := dial(t, s, func(cfg *mlclient.Config) { cfg.CallTimeout = callTimeout })
+		c := dial(t, s, func(cfg *mlclient.Config) {
+			cfg.CallTimeout = callTimeout
+			cfg.MaxWait = maxWait
+		})
 
+		start := time.Now()
 		if _, err := c.Classify(t.Context(), "text"); err != nil {
 			t.Fatalf("Classify: %v", err)
 		}
 		b := s.seen()[0]
-		if got := b.deadline.Sub(b.at); got < callTimeout-time.Millisecond || got > callTimeout {
-			t.Errorf("RPC deadline %v after send, want CallTimeout %v", got, callTimeout)
+		if sent := b.at.Sub(start); sent != maxWait {
+			t.Fatalf("batch sent %v after Classify, want MaxWait %v", sent, maxWait)
+		}
+		if got := b.deadline.Sub(start); got < callTimeout-time.Millisecond || got > callTimeout {
+			t.Errorf("RPC deadline %v after Classify, want CallTimeout %v: the wait for the batch is part of the budget",
+				got, callTimeout)
+		}
+	})
+}
+
+// isDeadline accepts both ways a spent budget reaches the caller: its own
+// context ending first, or the RPC's DEADLINE_EXCEEDED arriving first.
+func isDeadline(err error) bool {
+	return errors.Is(err, context.DeadlineExceeded) || status.Code(err) == codes.DeadlineExceeded
+}
+
+// hang blocks the RPC until its deadline: a server that accepted the batch and
+// never answers.
+func hang(ctx context.Context) error {
+	<-ctx.Done()
+	return ctx.Err()
+}
+
+// slowServer answers every batch after delay, or gives up at the RPC deadline.
+func slowServer(delay time.Duration) *fakeServer {
+	s := newFakeServer()
+	s.handle = func(ctx context.Context) error {
+		timer := time.NewTimer(delay)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+			return nil
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	return s
+}
+
+func TestStalledServerNeverHoldsCallerPastCallTimeout(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const calls, callTimeout, queue = 1000, 500 * time.Millisecond, 64
+		s := newFakeServer()
+		s.handle = hang
+		c := dial(t, s, func(cfg *mlclient.Config) {
+			cfg.CallTimeout = callTimeout
+			cfg.QueueSize = queue
+			cfg.MaxWait = 5 * time.Millisecond
+		})
+
+		outs := make([]<-chan outcome, calls)
+		for i := range calls {
+			outs[i] = classifyAsync(t.Context(), c, "x")
+		}
+		timedOut := 0
+		for i, out := range outs {
+			o := <-out
+			switch {
+			case isDeadline(o.err):
+				timedOut++
+			case errors.Is(o.err, mlclient.ErrOverloaded), errors.Is(o.err, mlclient.ErrUnavailable):
+			default:
+				t.Fatalf("call %d: error %v, want deadline exceeded, ErrOverloaded or ErrUnavailable", i, o.err)
+			}
+			// The fake clock has no scheduling delay, so the allowance over
+			// CallTimeout is zero here.
+			if o.elapsed > callTimeout {
+				t.Errorf("call %d returned after %v, want at most CallTimeout %v", i, o.elapsed, callTimeout)
+			}
+		}
+		if timedOut < queue {
+			t.Errorf("%d calls timed out, want at least the %d the queue holds", timedOut, queue)
 		}
 	})
 }
@@ -718,6 +790,98 @@ func TestBreaker(t *testing.T) {
 			}
 			if !c.Ready() {
 				t.Error("Ready() = false although no three transient failures were consecutive")
+			}
+		})
+	})
+
+	t.Run("opens when the server hangs", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			const callTimeout = 500 * time.Millisecond
+			s := newFakeServer()
+			s.handle = hang
+			c := dial(t, s, func(cfg *mlclient.Config) {
+				breakerConfig(cfg)
+				cfg.CallTimeout = callTimeout
+			})
+			for i := range failures {
+				o := <-classifyAsync(t.Context(), c, "x")
+				if !isDeadline(o.err) || o.elapsed > callTimeout {
+					t.Fatalf("call %d: error %v after %v, want deadline exceeded within %v", i, o.err, o.elapsed, callTimeout)
+				}
+				synctest.Wait()
+			}
+			if _, err := c.Classify(t.Context(), "x"); !errors.Is(err, mlclient.ErrUnavailable) {
+				t.Fatalf("after %d hung RPCs: error %v, want ErrUnavailable", failures, err)
+			}
+			if c.Ready() {
+				t.Error("Ready() = true with the breaker open")
+			}
+		})
+	})
+
+	t.Run("short caller deadlines on a slow healthy server keep it closed", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			s := slowServer(100 * time.Millisecond)
+			c := dial(t, s, func(cfg *mlclient.Config) {
+				breakerConfig(cfg)
+				cfg.CallTimeout = time.Second
+			})
+			for i := range 10 * failures {
+				ctx, cancel := context.WithTimeout(t.Context(), 50*time.Millisecond)
+				_, err := c.Classify(ctx, "x")
+				cancel()
+				if !isDeadline(err) {
+					t.Fatalf("call %d with a 50ms deadline: error %v, want deadline exceeded", i, err)
+				}
+				synctest.Wait()
+			}
+			if !c.Ready() {
+				t.Error("Ready() = false: deadlines shorter than the server's latency opened the breaker")
+			}
+			if _, err := c.Classify(t.Context(), "x"); err != nil {
+				t.Errorf("call with the full budget: %v", err)
+			}
+		})
+	})
+
+	t.Run("budget spent waiting in the client is not counted", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			const callTimeout, calls = 500 * time.Millisecond, 6
+			// Each RPC takes 300ms of a 500ms budget, one at a time: the first
+			// call is answered, the rest spend their budget behind it.
+			s := slowServer(300 * time.Millisecond)
+			c := dial(t, s, func(cfg *mlclient.Config) {
+				cfg.Breaker = mlclient.BreakerConfig{Failures: 1, Cooldown: cooldown}
+				cfg.MaxBatch = 1
+				cfg.MaxInFlight = 1
+				cfg.CallTimeout = callTimeout
+			})
+			outs := make([]<-chan outcome, calls)
+			for i := range calls {
+				outs[i] = classifyAsync(t.Context(), c, "x")
+			}
+			answered := 0
+			for i, out := range outs {
+				o := <-out
+				switch {
+				case o.err == nil:
+					answered++
+				case !isDeadline(o.err):
+					t.Errorf("call %d: error %v, want deadline exceeded", i, o.err)
+				}
+				if o.elapsed > callTimeout {
+					t.Errorf("call %d returned after %v, want at most CallTimeout %v", i, o.elapsed, callTimeout)
+				}
+			}
+			synctest.Wait()
+			if answered != 1 {
+				t.Errorf("%d calls answered, want 1", answered)
+			}
+			if !c.Ready() {
+				t.Error("Ready() = false: a budget spent in the queue opened the breaker")
+			}
+			if _, err := c.Classify(t.Context(), "x"); err != nil {
+				t.Errorf("call after the overload: %v", err)
 			}
 		})
 	})
