@@ -1,0 +1,43 @@
+{
+  "excluded_ineligible": 438,
+  "families": {
+    "holdout": 1600,
+    "homoglyph_latin": 1600,
+    "leet_digits": 1600,
+    "masks": 1600,
+    "mixed": 1600,
+    "repeats": 1600,
+    "separators": 1600,
+    "unicode_fonts": 1600,
+    "zero_width": 1600
+  },
+  "files": {
+    "clean.jsonl": "7862d6cece400796225c9924ffd1325741358ac21a095844867decae270357ba",
+    "holdout.jsonl": "b93c9b64f721cfe27d1fa362c777697dae75159b1ad415bcd71aca15bfb897e6",
+    "homoglyph_latin.jsonl": "3e8cbc228af2ca66c13ba00370ac27cbd84ee3154e4c3286041cb9d3117b8706",
+    "leet_digits.jsonl": "c35b1c730ad3da7ac70bb0536a4b4101a18135eb541b53abd13cf385c2e7ea9a",
+    "masks.jsonl": "070f50b56653b2e95882ad446a41e9cf69f8fc2d0e82fc6afd1c0cbed3527eab",
+    "mixed.jsonl": "4bb11a0d0d89a0c8c6ca0b15a3d5c3383f51bf44477a3e267957cd4f2db917fb",
+    "repeats.jsonl": "9588f9b237133ad80c14afdb1403c8232f8ce3eedc2b264a1ede2804ae067a24",
+    "separators.jsonl": "cee3752d23793e1d5ea4a8e77751ede0c5448109dec32182745489e71dd0732b",
+    "unicode_fonts.jsonl": "984a12581f5617a7269b30d8c1dd64cced7398eba055926d56a07bca3f63e585",
+    "zero_width.jsonl": "9c627fc0aabd00af45821f17e14db2b440622851c784110f56e4a370f2a6c9f3"
+  },
+  "max_text_bytes": 1024,
+  "n_normal": 800,
+  "n_toxic": 800,
+  "sample_labels": {
+    "INSULT": 511,
+    "INSULT,OBSCENITY": 32,
+    "INSULT,OBSCENITY,THREAT": 3,
+    "INSULT,THREAT": 114,
+    "NORMAL": 800,
+    "OBSCENITY": 40,
+    "OBSCENITY,THREAT": 1,
+    "THREAT": 99
+  },
+  "seed": 1337,
+  "test_rows": 24823,
+  "test_split_sha256": "16ea126cd9873d0f48309a61f8a085c5552966d7a94b6686f7d5306331d08495",
+  "version": 1
+}
