@@ -81,6 +81,8 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 [tool.ruff.lint.per-file-ignores]
 # Tables of Cyrillic look-alikes: the confusable characters are the data.
 "benchmarks/adversarial/perturb.py" = ["RUF001"]
+# Russian chart labels for docs/.
+"benchmarks/plots/render.py" = ["RUF001"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["ml", "benchmarks"]

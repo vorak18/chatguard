@@ -12,7 +12,7 @@ EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
 DEOBF_BIN := var/bin/deobf$(EXE)
 SLOW_TESTS ?= slow and not gpu
 
-.PHONY: setup doctor proto test-go test-ml test-ml-slow test test-integration lint fuzz perf data train-baseline train-bert calibrate serve-ml run up
+.PHONY: setup doctor proto test-go test-ml test-ml-slow test test-integration lint fuzz perf data train-baseline train-bert calibrate serve-ml run bench-quality bench-load plots up
 
 setup:
 	uv sync
@@ -100,6 +100,22 @@ perf:
 
 run:
 	go run ./cmd/chatguard -config configs/policy.yaml
+
+# Both bench targets refuse a dirty tree or uncalibrated thresholds. Each adds its
+# sections to the report of the current commit in benchmarks/results.
+bench-quality:
+	go build -o $(DEOBF_BIN) ./cmd/deobf
+	uv run python -m benchmarks.bench_quality --deobf $(DEOBF_BIN)
+
+# Starts ml.server and the service itself; ports 15051 and 18080 must be free.
+bench-load:
+	go build -o $(DEOBF_BIN) ./cmd/deobf
+	go build -o var/bin/loadgen$(EXE) ./cmd/loadgen
+	go build -o var/bin/chatguard$(EXE) ./cmd/chatguard
+	uv run python -m benchmarks.load
+
+plots:
+	uv run python -m benchmarks.plots
 
 up:
 	docker compose -f deploy/docker-compose.yml up --build
