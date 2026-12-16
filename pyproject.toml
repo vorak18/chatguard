@@ -30,6 +30,7 @@ train = [
     "transformers",
     "onnx",
     "onnxruntime",
+    "onnxscript",  # required by the dynamo ONNX exporter of torch
     "ruamel.yaml",
 ]
 
@@ -71,10 +72,15 @@ strict = true
 mypy_path = "gen/python"
 explicit_package_bases = true
 exclude = ["^gen/", "^var/"]
+# transformers leaves some helpers unannotated; the generated gRPC stub is unannotated too.
+untyped_calls_exclude = ["transformers", "chatguard"]
 
 # No stubs or py.typed marker; their values are Any at the call boundary.
 [[tool.mypy.overrides]]
-module = ["pyarrow", "pyarrow.*", "sklearn", "sklearn.*", "joblib", "scipy", "scipy.*"]
+module = [
+    "pyarrow", "pyarrow.*", "sklearn", "sklearn.*", "joblib", "scipy", "scipy.*",
+    "grpc", "grpc.*", "grpc_health.*", "onnxruntime",
+]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
