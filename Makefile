@@ -11,7 +11,7 @@ FUZZ_TIME ?= 60s
 EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
 DEOBF_BIN := var/bin/deobf$(EXE)
 
-.PHONY: setup doctor proto test-go test-ml test lint fuzz perf data train-baseline
+.PHONY: setup doctor proto test-go test-ml test lint fuzz perf data train-baseline train-bert calibrate serve-ml
 
 setup:
 	uv sync
@@ -74,6 +74,20 @@ data:
 train-baseline:
 	uv run python -m ml.train.baseline
 	uv run python -m ml.eval.baseline_report
+
+# Export refuses a graph that differs from torch; the report is the one step that reads test.
+train-bert:
+	uv run python -m ml.train.bert
+	uv run python -m ml.train.export_onnx
+	uv run python -m ml.eval.baseline_report --models-dir var/models/rubert-tiny2 --report ml/reports/rubert_tiny2.json
+
+# Thresholds come from val only; the Go test re-checks the policy invariants on the rewritten file.
+calibrate:
+	uv run python -m ml.eval.calibrate
+	go test -count=1 -run '^TestRepoConfig$$' ./internal/policy
+
+serve-ml:
+	uv run python -m ml.server
 
 # Without -race: the budgets are for production builds.
 perf:
