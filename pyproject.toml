@@ -61,7 +61,7 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [tool.pytest.ini_options]
-testpaths = ["ml/tests"]
+testpaths = ["ml/tests", "benchmarks/tests"]
 pythonpath = [".", "gen/python"]
 markers = [
     "slow: long-running tests, excluded from the default run",
