@@ -143,7 +143,13 @@ func newFixture(t *testing.T) *fixture {
 	return f
 }
 
-func (f *fixture) do(t *testing.T, method, path, body string) (*http.Response, []byte) {
+// reply is what a test reads from a response after its body is closed.
+type reply struct {
+	StatusCode int
+	Header     http.Header
+}
+
+func (f *fixture) do(t *testing.T, method, path, body string) (reply, []byte) {
 	t.Helper()
 	req, err := http.NewRequestWithContext(t.Context(), method, f.srv.URL+path, strings.NewReader(body))
 	if err != nil {
@@ -154,12 +160,14 @@ func (f *fixture) do(t *testing.T, method, path, body string) (*http.Response, [
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
 	raw, err := io.ReadAll(resp.Body)
+	if closeErr := resp.Body.Close(); closeErr != nil {
+		t.Fatal(closeErr)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
-	return resp, raw
+	return reply{StatusCode: resp.StatusCode, Header: resp.Header}, raw
 }
 
 func validate(t *testing.T, s *jsonschema.Schema, raw []byte) {
