@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-16T18:52:37Z",
+  "git_commit": "198f691f90c212cb7a3d5bd31968b48ff706ccbb",
+  "git_dirty": false,
+  "environment": {
+    "os": "Windows 10 10.0.19045",
+    "cpu": "Intel(R) Xeon(R) CPU E5-2670 v2 @ 2.50GHz",
+    "cpu_cores": 20,
+    "ram_gb": 15.9,
+    "python_version": "3.12.16",
+    "gpu": null,
+    "go_version": "go1.27.1",
+    "inference_backend": "onnx",
+    "in_docker": false
+  },
+  "dataset": {
+    "source": "OK.ru Toxic Comments, test split",
+    "test_split_sha256": "16ea126cd9873d0f48309a61f8a085c5552966d7a94b6686f7d5306331d08495",
+    "adversarial_manifest_sha256": "9d212571f2c5c6b8831518e418f1866ed8a24206497422d8244c74ce6864ffdc",
+    "seed": 1337,
+    "n_toxic": 800,
+    "n_normal": 800
+  },
+  "policy": {
+    "policy_version": "1:251ba6c43208",
+    "calibration_source": "val:002ecad0607330c0b2856ad760643a7e2c3c145a16f7192123c9247c7b2c864f",
+    "profile": "ooc"
+  },
+  "load": [
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 100,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 6000,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 100,
+      "latency_ms": {
+        "p50": 4.471,
+        "p90": 6.287,
+        "p99": 9.399,
+        "p999": 11.751,
+        "max": 13.695
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 250,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 15000,
+      "errors": 0,
+      "shed": 3,
+      "achieved_rps": 249.98486008359046,
+      "latency_ms": {
+        "p50": 5.059,
+        "p90": 11.647,
+        "p99": 24.271,
+        "p999": 38.175,
+        "max": 42.655
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 500,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 30000,
+      "errors": 0,
+      "shed": 14027,
+      "achieved_rps": 499.78748369809847,
+      "latency_ms": {
+        "p50": 28.191,
+        "p90": 39.967,
+        "p99": 58.431,
+        "p999": 145.279,
+        "max": 159.743
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 1000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 60000,
+      "errors": 0,
+      "shed": 59964,
+      "achieved_rps": 991.7444727258195,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.503,
+        "p99": 501.759,
+        "p999": 502.527,
+        "max": 503.039
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 2000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 120000,
+      "errors": 26539,
+      "shed": 93343,
+      "achieved_rps": 1544.811822197718,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.247,
+        "p99": 501.503,
+        "p999": 502.015,
+        "max": 506.111
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 10,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 600,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 10,
+      "latency_ms": {
+        "p50": 17.567,
+        "p90": 34.271,
+        "p99": 48.447,
+        "p999": 50.399,
+        "max": 51.103
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 25,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 1500,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 25,
+      "latency_ms": {
+        "p50": 20.447,
+        "p90": 37.855,
+        "p99": 51.199,
+        "p999": 56.127,
+        "max": 58.911
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 50,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 3000,
+      "errors": 0,
+      "shed": 181,
+      "achieved_rps": 49.87620741943898,
+      "latency_ms": {
+        "p50": 158.719,
+        "p90": 204.415,
+        "p99": 258.303,
+        "p999": 292.607,
+        "max": 314.111
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 100,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 6000,
+      "errors": 0,
+      "shed": 3126,
+      "achieved_rps": 99.75564920231659,
+      "latency_ms": {
+        "p50": 3.261,
+        "p90": 206.719,
+        "p99": 245.759,
+        "p999": 285.951,
+        "max": 309.503
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 250,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 15000,
+      "errors": 0,
+      "shed": 12177,
+      "achieved_rps": 249.29199991758074,
+      "latency_ms": {
+        "p50": 1.742,
+        "p90": 187.263,
+        "p99": 241.535,
+        "p999": 272.383,
+        "max": 291.071
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 500,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 30000,
+      "errors": 0,
+      "shed": 27237,
+      "achieved_rps": 498.7624821670384,
+      "latency_ms": {
+        "p50": 1.811,
+        "p90": 18.639,
+        "p99": 238.719,
+        "p999": 284.927,
+        "max": 409.599
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 1000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 60000,
+      "errors": 0,
+      "shed": 59980,
+      "achieved_rps": 991.7485135226992,
+      "latency_ms": {
+        "p50": 500.991,
+        "p90": 501.503,
+        "p99": 502.015,
+        "p999": 502.527,
+        "max": 505.599
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 2000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 120000,
+      "errors": 27044,
+      "shed": 92830,
+      "achieved_rps": 1536.4278530092618,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.247,
+        "p99": 501.759,
+        "p999": 503.295,
+        "max": 512.255
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 10,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 600,
+      "errors": 0,
+      "shed": 107,
+      "achieved_rps": 9.95733894298831,
+      "latency_ms": {
+        "p50": 392.447,
+        "p90": 479.487,
+        "p99": 501.503,
+        "p999": 502.015,
+        "max": 502.271
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 25,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 1500,
+      "errors": 0,
+      "shed": 1132,
+      "achieved_rps": 24.861740051440464,
+      "latency_ms": {
+        "p50": 397.055,
+        "p90": 493.055,
+        "p99": 502.015,
+        "p999": 502.783,
+        "max": 502.783
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 50,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 3000,
+      "errors": 0,
+      "shed": 2635,
+      "achieved_rps": 49.73361523517952,
+      "latency_ms": {
+        "p50": 5.251,
+        "p90": 441.855,
+        "p99": 501.503,
+        "p999": 502.015,
+        "max": 502.527
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 100,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 6000,
+      "errors": 0,
+      "shed": 5630,
+      "achieved_rps": 99.28459508711461,
+      "latency_ms": {
+        "p50": 3.353,
+        "p90": 378.111,
+        "p99": 500.991,
+        "p999": 502.015,
+        "max": 502.527
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 250,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 15000,
+      "errors": 0,
+      "shed": 14641,
+      "achieved_rps": 248.16235774092843,
+      "latency_ms": {
+        "p50": 2.385,
+        "p90": 9.575,
+        "p99": 479.999,
+        "p999": 502.015,
+        "max": 503.039
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 500,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 30000,
+      "errors": 0,
+      "shed": 29673,
+      "achieved_rps": 496.83617045224804,
+      "latency_ms": {
+        "p50": 2.799,
+        "p90": 13.431,
+        "p99": 414.975,
+        "p999": 501.503,
+        "max": 502.527
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 1000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 60000,
+      "errors": 0,
+      "shed": 59974,
+      "achieved_rps": 991.7409057049027,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.503,
+        "p99": 501.759,
+        "p999": 502.527,
+        "max": 510.463
+      }
+    },
+    {
+      "scenario": "ml_grpc_direct",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 2000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 32,
+      "requests": 120000,
+      "errors": 32156,
+      "shed": 87683,
+      "achieved_rps": 1451.954546536805,
+      "latency_ms": {
+        "p50": 500.735,
+        "p90": 501.503,
+        "p99": 502.015,
+        "p999": 505.343,
+        "max": 519.167
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 100,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1,
+      "requests": 6000,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 100,
+      "latency_ms": {
+        "p50": 10.151,
+        "p90": 12.255,
+        "p99": 15.927,
+        "p999": 17.999,
+        "max": 18.959
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 250,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 1.9893899204244032,
+      "requests": 15000,
+      "errors": 0,
+      "shed": 0,
+      "achieved_rps": 249.96768751026116,
+      "latency_ms": {
+        "p50": 11.287,
+        "p90": 17.839,
+        "p99": 27.711,
+        "p999": 33.759,
+        "max": 39.423
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 500,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 7.997844053180022,
+      "requests": 30000,
+      "errors": 0,
+      "shed": 7807,
+      "achieved_rps": 497.92529219538307,
+      "latency_ms": {
+        "p50": 255.615,
+        "p90": 310.527,
+        "p99": 357.887,
+        "p999": 386.559,
+        "max": 400.895
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 1000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 8,
+      "requests": 60000,
+      "errors": 0,
+      "shed": 38240,
+      "achieved_rps": 995.8405797056228,
+      "latency_ms": {
+        "p50": 0.863,
+        "p90": 302.591,
+        "p99": 354.559,
+        "p999": 387.583,
+        "max": 399.359
+      }
+    },
+    {
+      "scenario": "service_http",
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "target_rps": 2000,
+      "duration_s": 60,
+      "warmup_s": 10,
+      "mean_batch_size": 7.998863205759758,
+      "requests": 120000,
+      "errors": 0,
+      "shed": 98963,
+      "achieved_rps": 1989.8495684172988,
+      "latency_ms": {
+        "p50": 0.663,
+        "p90": 284.927,
+        "p99": 365.567,
+        "p999": 403.711,
+        "max": 425.215
+      }
+    }
+  ],
+  "models": [
+    {
+      "model_id": "rubert_tiny2-20261216T092328Z",
+      "family": "rubert_tiny2",
+      "normalizer_version": "deobf/1",
+      "params": 29194707
+    }
+  ]
+}

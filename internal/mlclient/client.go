@@ -39,7 +39,11 @@ var (
 type BreakerConfig struct {
 	// Failures is the number of consecutive RPCs ending in UNAVAILABLE or
 	// DEADLINE_EXCEEDED that opens the breaker. Other codes reset the count:
-	// the server answered.
+	// the server answered. DEADLINE_EXCEEDED counts only for an RPC sent with
+	// at least half of CallTimeout left; a shorter deadline was the caller's
+	// or the queue's, and such an RPC leaves the count as it was. A call whose
+	// budget runs out before its batch is sent is never counted: that is
+	// overload in the client, not a failing server.
 	Failures int
 	// Cooldown is how long an open breaker refuses calls before it lets one
 	// probe call through.
@@ -53,8 +57,11 @@ type Config struct {
 	MaxWait     time.Duration // how long the first call of a batch waits for more
 	QueueSize   int           // calls waiting for a batch; beyond it Classify fails with ErrOverloaded
 	MaxInFlight int           // batches sent and not yet answered
-	// CallTimeout is the RPC deadline. A caller's earlier deadline wins: the
-	// RPC gets the earliest deadline of the calls in its batch.
+	// CallTimeout is the budget of one Classify call, counted from the moment
+	// it is queued: the wait in the queue, the wait for a free batch slot and
+	// the RPC all fit in it. A caller's earlier deadline wins. A call whose
+	// budget ends before its batch is sent is dropped from the batch, and the
+	// RPC gets the earliest deadline of the calls still in it.
 	CallTimeout time.Duration
 	Breaker     BreakerConfig
 	// DialOptions are appended after the insecure transport credentials, so
@@ -104,8 +111,8 @@ type Client struct {
 }
 
 type call struct {
-	// ctx is kept so the batcher can drop calls whose caller has gone and
-	// take the earliest deadline of a batch.
+	// ctx carries the call's budget: the batcher drops calls whose ctx has
+	// ended and gives the RPC the earliest deadline of a batch.
 	ctx    context.Context
 	text   string
 	probe  bool
@@ -178,7 +185,12 @@ func checkModel(info *pb.ModelInfo, cfg Config, normalizerVersion string) error 
 
 // Classify scores one normalized text. It returns at once with
 // ErrUnavailable while the breaker is open and with ErrOverloaded when the
-// queue is full; otherwise it waits for its batch or for ctx.
+// queue is full. Otherwise it waits at most CallTimeout, or until ctx ends if
+// that comes first. A spent budget fails the call with
+// context.DeadlineExceeded, or with the RPC's DEADLINE_EXCEEDED status if that
+// arrives first. The bound holds whatever the queue or the server does; the
+// caller is late only by the time the runtime takes to wake it after the
+// timer fires.
 func (c *Client) Classify(ctx context.Context, text string) (Prediction, error) {
 	if err := ctx.Err(); err != nil {
 		return Prediction{}, err
@@ -200,14 +212,19 @@ func (c *Client) Classify(ctx context.Context, text string) (Prediction, error) 
 	if !ok {
 		return Prediction{}, ErrUnavailable
 	}
+	// Under overload most calls meet a full queue; refusing them before the
+	// budget timer is made keeps the refusal as cheap as the queue check. The
+	// select below still decides when another call takes or frees a place.
+	if len(c.queue) == cap(c.queue) {
+		return c.refuseOverloaded(probe)
+	}
+	ctx, cancel := context.WithTimeout(ctx, c.cfg.CallTimeout)
+	defer cancel()
 	cl := &call{ctx: ctx, text: text, probe: probe, result: make(chan result, 1)}
 	select {
 	case c.queue <- cl:
 	default:
-		if probe {
-			c.breaker.abandonProbe()
-		}
-		return Prediction{}, ErrOverloaded
+		return c.refuseOverloaded(probe)
 	}
 
 	select {
@@ -281,14 +298,21 @@ func (c *Client) run() {
 }
 
 // collect returns the next batch: MaxBatch calls, or fewer once MaxWait has
-// passed since the first one arrived. ok is false when the client is closing.
+// passed since the first one arrived. Calls whose budget has already ended
+// are skipped so that they take no place in a batch. ok is false when the
+// client is closing.
 func (c *Client) collect() (batch []*call, ok bool) {
 	var first *call
-	select {
-	case first = <-c.queue:
-	case <-c.stop:
-		c.drain()
-		return nil, false
+	for first == nil {
+		select {
+		case cl := <-c.queue:
+			if c.live(cl) {
+				first = cl
+			}
+		case <-c.stop:
+			c.drain()
+			return nil, false
+		}
 	}
 	batch = append(make([]*call, 0, c.cfg.MaxBatch), first)
 	if len(batch) == c.cfg.MaxBatch {
@@ -299,7 +323,9 @@ func (c *Client) collect() (batch []*call, ok bool) {
 	for len(batch) < c.cfg.MaxBatch {
 		select {
 		case cl := <-c.queue:
-			batch = append(batch, cl)
+			if c.live(cl) {
+				batch = append(batch, cl)
+			}
 		case <-timer.C:
 			return batch, true
 		case <-c.stop:
@@ -335,28 +361,22 @@ func (c *Client) send(batch []*call) {
 	live := batch[:0]
 	probe := false
 	for _, cl := range batch {
-		if cl.ctx.Err() != nil {
-			if cl.probe {
-				c.breaker.abandonProbe()
-			}
-			continue
+		if c.live(cl) {
+			probe = probe || cl.probe
+			live = append(live, cl)
 		}
-		probe = probe || cl.probe
-		live = append(live, cl)
 	}
 	if len(live) == 0 {
 		return
 	}
 
 	// Not derived from any caller: one caller leaving must not cancel the
-	// RPC for the others. Close waits for it, bounded by CallTimeout.
-	ctx, cancel := context.WithTimeout(context.Background(), c.cfg.CallTimeout)
+	// RPC for the others. Every call has a deadline, so Close waits at most
+	// CallTimeout for it.
+	deadline := earliestDeadline(live)
+	budget := time.Until(deadline)
+	ctx, cancel := context.WithDeadline(context.Background(), deadline)
 	defer cancel()
-	if deadline, ok := earliestDeadline(live); ok {
-		var cancelEarliest context.CancelFunc
-		ctx, cancelEarliest = context.WithDeadline(ctx, deadline)
-		defer cancelEarliest()
-	}
 
 	req := &pb.ClassifyBatchRequest{Items: make([]*pb.Item, len(live))}
 	for i, cl := range live {
@@ -364,8 +384,17 @@ func (c *Client) send(batch []*call) {
 	}
 	c.batchSize.Observe(float64(len(live)))
 	resp, err := c.stub.ClassifyBatch(ctx, req)
-	code := status.Code(err)
-	c.breaker.record(code == codes.Unavailable || code == codes.DeadlineExceeded, probe)
+	switch code := status.Code(err); {
+	case code == codes.DeadlineExceeded && budget < c.cfg.CallTimeout/2:
+		// Too little time was left to judge the server: a healthy one that
+		// takes longer than a caller's short deadline would otherwise open
+		// the breaker for everyone.
+		if probe {
+			c.breaker.abandonProbe()
+		}
+	default:
+		c.breaker.record(code == codes.Unavailable || code == codes.DeadlineExceeded, probe)
+	}
 	if err != nil {
 		fail(live, fmt.Errorf("mlclient: classify batch of %d: %w", len(live), err))
 		return
@@ -385,13 +414,32 @@ func (c *Client) send(batch []*call) {
 	}
 }
 
-func earliestDeadline(calls []*call) (time.Time, bool) {
-	var earliest time.Time
-	found := false
-	for _, cl := range calls {
-		if d, ok := cl.ctx.Deadline(); ok && (!found || d.Before(earliest)) {
-			earliest, found = d, true
+func (c *Client) refuseOverloaded(probe bool) (Prediction, error) {
+	if probe {
+		c.breaker.abandonProbe()
+	}
+	return Prediction{}, ErrOverloaded
+}
+
+// live reports whether cl still has budget left. A dropped probe frees the
+// probe slot so that the next call can probe instead.
+func (c *Client) live(cl *call) bool {
+	if cl.ctx.Err() == nil {
+		return true
+	}
+	if cl.probe {
+		c.breaker.abandonProbe()
+	}
+	return false
+}
+
+// earliestDeadline expects calls made by Classify, which always carry one.
+func earliestDeadline(calls []*call) time.Time {
+	earliest, _ := calls[0].ctx.Deadline()
+	for _, cl := range calls[1:] {
+		if d, _ := cl.ctx.Deadline(); d.Before(earliest) {
+			earliest = d
 		}
 	}
-	return earliest, found
+	return earliest
 }

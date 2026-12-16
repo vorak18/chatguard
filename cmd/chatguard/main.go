@@ -6,6 +6,10 @@
 //	-listen            CHATGUARD_HTTP_ADDR  HTTP address (:8080)
 //	-ml-addr           CHATGUARD_ML_ADDR    ml.server gRPC address (localhost:15051)
 //	-log-level         CHATGUARD_LOG_LEVEL  debug, info, warn or error (info)
+//	-ml-max-batch      CHATGUARD_ML_MAX_BATCH     texts per ClassifyBatch RPC (8)
+//	-ml-max-wait       CHATGUARD_ML_MAX_WAIT      how long a partial batch waits for more texts (5ms)
+//	-ml-queue          CHATGUARD_ML_QUEUE         texts waiting for a batch before load is shed (64)
+//	-ml-call-timeout   CHATGUARD_ML_CALL_TIMEOUT  model budget of one message, queue included (500ms)
 //	-ml-wait                                how long to retry the model at startup (3m)
 //	-shutdown-timeout                       grace period for requests after SIGINT/SIGTERM (15s)
 //
@@ -23,6 +27,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 )
@@ -34,6 +39,10 @@ type options struct {
 	logLevel        string
 	mlWait          time.Duration
 	shutdownTimeout time.Duration
+	mlMaxBatch      int
+	mlMaxWait       time.Duration
+	mlQueue         int
+	mlCallTimeout   time.Duration
 }
 
 func parseOptions(args []string, getenv func(string) string) (options, error) {
@@ -42,6 +51,29 @@ func parseOptions(args []string, getenv func(string) string) (options, error) {
 			return v
 		}
 		return fallback
+	}
+	var envErr error
+	envInt := func(key string, fallback int) int {
+		v := getenv(key)
+		if v == "" {
+			return fallback
+		}
+		n, err := strconv.Atoi(v)
+		if err != nil {
+			envErr = errors.Join(envErr, fmt.Errorf("%s: %w", key, err))
+		}
+		return n
+	}
+	envDuration := func(key string, fallback time.Duration) time.Duration {
+		v := getenv(key)
+		if v == "" {
+			return fallback
+		}
+		d, err := time.ParseDuration(v)
+		if err != nil {
+			envErr = errors.Join(envErr, fmt.Errorf("%s: %w", key, err))
+		}
+		return d
 	}
 	var o options
 	fs := flag.NewFlagSet("chatguard", flag.ContinueOnError)
@@ -52,8 +84,29 @@ func parseOptions(args []string, getenv func(string) string) (options, error) {
 	fs.StringVar(&o.logLevel, "log-level", envOr("CHATGUARD_LOG_LEVEL", "info"), "debug, info, warn or error")
 	fs.DurationVar(&o.mlWait, "ml-wait", 3*time.Minute, "how long to retry the model at startup")
 	fs.DurationVar(&o.shutdownTimeout, "shutdown-timeout", 15*time.Second, "grace period for requests on shutdown")
+	fs.IntVar(&o.mlMaxBatch, "ml-max-batch", envInt("CHATGUARD_ML_MAX_BATCH", defaultMLMaxBatch),
+		"texts per ClassifyBatch RPC")
+	fs.DurationVar(&o.mlMaxWait, "ml-max-wait", envDuration("CHATGUARD_ML_MAX_WAIT", defaultMLMaxWait),
+		"how long a partial batch waits for more texts")
+	fs.IntVar(&o.mlQueue, "ml-queue", envInt("CHATGUARD_ML_QUEUE", defaultMLQueue),
+		"texts waiting for a batch before load is shed")
+	fs.DurationVar(&o.mlCallTimeout, "ml-call-timeout", envDuration("CHATGUARD_ML_CALL_TIMEOUT", defaultMLCallTimeout),
+		"model budget of one message, queue included")
+	if envErr != nil {
+		return options{}, fmt.Errorf("environment: %w", envErr)
+	}
 	if err := fs.Parse(args); err != nil {
 		return options{}, fmt.Errorf("parse flags: %w", err)
+	}
+	switch {
+	case o.mlMaxBatch <= 0:
+		return options{}, fmt.Errorf("ml max batch must be positive, got %d", o.mlMaxBatch)
+	case o.mlMaxWait <= 0:
+		return options{}, fmt.Errorf("ml max wait must be positive, got %v", o.mlMaxWait)
+	case o.mlQueue <= 0:
+		return options{}, fmt.Errorf("ml queue must be positive, got %d", o.mlQueue)
+	case o.mlCallTimeout <= 0:
+		return options{}, fmt.Errorf("ml call timeout must be positive, got %v", o.mlCallTimeout)
 	}
 	if fs.NArg() > 0 {
 		return options{}, fmt.Errorf("unexpected arguments: %q", fs.Args())
