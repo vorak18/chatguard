@@ -372,6 +372,8 @@ func TestMessageGrownPastModelLimitIsStillScored(t *testing.T) {
 			want: want{channel: policy.ChannelOOC, action: policy.ActionBlock, reasons: flagged}}},
 		{"threat after the filler in ooc", step{text: "/b " + ligatures + " ты сдохнешь", pred: threat,
 			want: want{channel: policy.ChannelOOC, action: policy.ActionBlock, reasons: flagged}}},
+		{"threat beside a filler without spaces", step{text: "/b ты сдохнешь " + strings.Repeat("\u3316", 330), pred: threat,
+			want: want{channel: policy.ChannelOOC, action: policy.ActionBlock, reasons: flagged}}},
 		{"threat in rp command", step{text: "/me " + ligatures + " ты сдохнешь", pred: threat,
 			want: want{channel: policy.ChannelRPCommand, action: policy.ActionBlock, reasons: flagged}}},
 		{"threat in ic alerts", step{text: "ты сдохнешь " + ligatures, pred: threat,
