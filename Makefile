@@ -8,8 +8,10 @@ PY_STUB_OUT := gen/python
 MYPY_TARGETS := ml $(if $(wildcard benchmarks/*.py benchmarks/*/*.py),benchmarks)
 FUZZ_TARGETS := FuzzNormalizeIdempotent:./internal/deobfuscator FuzzFind:./internal/profanity FuzzParseChannel:./internal/policy
 FUZZ_TIME ?= 60s
+EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
+DEOBF_BIN := var/bin/deobf$(EXE)
 
-.PHONY: setup doctor proto test-go test-ml test lint fuzz perf
+.PHONY: setup doctor proto test-go test-ml test lint fuzz perf data train-baseline
 
 setup:
 	uv sync
@@ -62,6 +64,16 @@ fuzz:
 	@for target in $(FUZZ_TARGETS); do \
 		go test -run '^$$' -fuzz "^$${target%%:*}\$$" -fuzztime $(FUZZ_TIME) "$${target#*:}"; \
 	done
+
+# Training text goes through the same normalizer binary the service links.
+data:
+	go build -o $(DEOBF_BIN) ./cmd/deobf
+	uv run python -m ml.data --deobf $(DEOBF_BIN)
+
+# Training sees train and val only; the second step is the one place the test split is read.
+train-baseline:
+	uv run python -m ml.train.baseline
+	uv run python -m ml.eval.baseline_report
 
 # Without -race: the budgets are for production builds.
 perf:

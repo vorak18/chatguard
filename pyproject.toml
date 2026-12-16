@@ -55,6 +55,11 @@ mypy_path = "gen/python"
 explicit_package_bases = true
 exclude = ["^gen/", "^var/"]
 
+# No stubs or py.typed marker; their values are Any at the call boundary.
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*", "sklearn", "sklearn.*", "joblib", "scipy", "scipy.*"]
+ignore_missing_imports = true
+
 [[tool.mypy.overrides]]
 module = ["chatguard.*"]
 follow_imports = "silent"
