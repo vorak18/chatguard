@@ -70,6 +70,11 @@ data:
 	go build -o $(DEOBF_BIN) ./cmd/deobf
 	uv run python -m ml.data --deobf $(DEOBF_BIN)
 
+# Training sees train and val only; the second step is the one place the test split is read.
+train-baseline:
+	uv run python -m ml.train.baseline
+	uv run python -m ml.eval.baseline_report
+
 # Without -race: the budgets are for production builds.
 perf:
 	go test -tags perf -run '^TestPerf$$' -count=1 -v ./internal/deobfuscator ./internal/profanity ./internal/window
