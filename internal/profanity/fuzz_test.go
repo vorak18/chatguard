@@ -15,11 +15,18 @@ func FuzzFind(f *testing.F) {
 	}
 	f.Add("\xff\xfe")
 	f.Add("ъъъ ъ")
+	f.Add("х*ъ#й **ъ* в*")
+	unmask := strings.NewReplacer("*", " ", "#", " ")
 
 	f.Fuzz(func(t *testing.T, in string) {
 		got := d.Find(in)
 		if got != nil && len(got) == 0 {
 			t.Fatalf("Find(%q) returned an empty non-nil slice", in)
+		}
+		// Reading "*" as a mask must not hide a word that was found when it
+		// only separated words.
+		if got == nil && d.Find(unmask.Replace(in)) != nil {
+			t.Fatalf("Find(%q) misses a word it finds without the masks", in)
 		}
 		rest := in
 		for _, tok := range got {
