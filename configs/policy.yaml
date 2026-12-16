@@ -1,14 +1,14 @@
 # Thresholds are probabilities from ToxicityClassifier: p >= threshold counts as the label.
-# The numbers below are starting points for development only. ml/eval/calibrate.py
-# rewrites the thresholds and the calibration block from the validation split;
-# the benchmark refuses to run while calibration.source is "uncalibrated".
+# `make calibrate` (ml/eval/calibrate.py) writes the thresholds and the calibration block
+# from the validation split; do not edit them by hand. The benchmark refuses to run while
+# calibration.source is "uncalibrated".
 # Business rules are enforced by policy.Validate, not by this file.
 version: 1
 
 calibration:
-  source: uncalibrated
-  model_id: ""
-  val_split_sha256: ""
+  source: val:002ecad0607330c0b2856ad760643a7e2c3c145a16f7192123c9247c7b2c864f
+  model_id: "rubert_tiny2-20261216T092328Z"
+  val_split_sha256: "002ecad0607330c0b2856ad760643a7e2c3c145a16f7192123c9247c7b2c864f"
   targets:
     rp_command: { fpr: 0.05 }
     ooc: { fpr: 0.01 }
@@ -21,14 +21,14 @@ limits:
 channels:
   rp_command:
     prefixes: ["/me", "/do", "/try", "/todo"]
-    thresholds: { obscenity: 0.30, insult: 0.30, threat: 0.30 }
+    thresholds: { obscenity: 0.0012773887, insult: 0.013640903, threat: 0.0011096295 }
     on_toxic: block
     on_ml_unavailable: block
     profanity: block
 
   ooc:
     prefixes: ["/b", "/vr", "/ad"]
-    thresholds: { obscenity: 0.50, insult: 0.50, threat: 0.50 }
+    thresholds: { obscenity: 0.009815243, insult: 0.78032017, threat: 0.026722377 }
     on_toxic: block
     on_ml_unavailable: allow_degraded
     profanity: block
@@ -36,7 +36,7 @@ channels:
   # OBSCENITY in OK.ru means sexual violence, not swearing; swearing is the
   # profanity lexicon and is allowed in character speech.
   ic:
-    thresholds: { obscenity: 0.80, threat: 0.85 }
+    thresholds: { obscenity: 0.029134616, threat: 0.19802004 }
     on_toxic: alert
     on_ml_unavailable: allow_degraded
     profanity: allow
@@ -46,7 +46,7 @@ channels:
 unknown_command_channel: ooc
 
 escalation:
-  thresholds: { insult: 0.50, threat: 0.50, obscenity: 0.50 }
+  thresholds: { insult: 0.78032017, threat: 0.026722377, obscenity: 0.009815243 }
   horizon: 10m
   toxic_events: 4
   action: alert
