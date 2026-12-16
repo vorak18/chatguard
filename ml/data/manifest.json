@@ -1,0 +1,87 @@
+{
+  "raw_path": "var/data/raw/dataset.txt",
+  "raw_sha256": "426e6bd2514fb974b68c3794da6862f5c67a34f32bdd41efeb5266a101048381",
+  "normalizer_version": "deobf/1",
+  "seed": 1337,
+  "split_fractions": {
+    "train": 0.8,
+    "val": 0.1,
+    "test": 0.1
+  },
+  "min_stratum": 10,
+  "dedup": {
+    "input_rows": 248290,
+    "duplicates_removed": 47,
+    "conflict_groups": 3,
+    "conflict_rows_removed": 6,
+    "output_rows": 248237
+  },
+  "splits": {
+    "train": {
+      "file": "train.parquet",
+      "sha256": "e0496764581e30f5f134c0ecfc2e78ae20281c3740dff591448e060914b701f9",
+      "rows": 198591,
+      "labels": {
+        "NORMAL": 162917,
+        "OBSCENITY": 3408,
+        "INSULT": 29454,
+        "THREAT": 9616
+      },
+      "combinations": {
+        "INSULT": 22850,
+        "INSULT+OBSCENITY": 1412,
+        "INSULT+OBSCENITY+THREAT": 140,
+        "INSULT+THREAT": 5052,
+        "NORMAL": 162917,
+        "OBSCENITY": 1796,
+        "OBSCENITY+THREAT": 60,
+        "THREAT": 4364
+      }
+    },
+    "val": {
+      "file": "val.parquet",
+      "sha256": "002ecad0607330c0b2856ad760643a7e2c3c145a16f7192123c9247c7b2c864f",
+      "rows": 24823,
+      "labels": {
+        "NORMAL": 20364,
+        "OBSCENITY": 426,
+        "INSULT": 3683,
+        "THREAT": 1202
+      },
+      "combinations": {
+        "INSULT": 2856,
+        "INSULT+OBSCENITY": 177,
+        "INSULT+OBSCENITY+THREAT": 18,
+        "INSULT+THREAT": 632,
+        "NORMAL": 20364,
+        "OBSCENITY": 224,
+        "OBSCENITY+THREAT": 7,
+        "THREAT": 545
+      }
+    },
+    "test": {
+      "file": "test.parquet",
+      "sha256": "16ea126cd9873d0f48309a61f8a085c5552966d7a94b6686f7d5306331d08495",
+      "rows": 24823,
+      "labels": {
+        "NORMAL": 20364,
+        "OBSCENITY": 426,
+        "INSULT": 3683,
+        "THREAT": 1202
+      },
+      "combinations": {
+        "INSULT": 2856,
+        "INSULT+OBSCENITY": 177,
+        "INSULT+OBSCENITY+THREAT": 18,
+        "INSULT+THREAT": 632,
+        "NORMAL": 20364,
+        "OBSCENITY": 224,
+        "OBSCENITY+THREAT": 7,
+        "THREAT": 545
+      }
+    }
+  },
+  "git_commit": "be858035e14a487512cc82b89b7aa103a56c1ca3",
+  "git_dirty": false,
+  "generated_at": "2026-12-16T07:35:48Z"
+}
