@@ -1,0 +1,66 @@
+{"name":"m_hui","in":"х*й","want":["х*й"]}
+{"name":"m_hui_hash","in":"х#й","want":["х#й"]}
+{"name":"m_suka_vowel","in":"с*ка","want":["с*ка"]}
+{"name":"m_suka_consonant","in":"су*а","want":["су*а"]}
+{"name":"m_suka_two_masks","in":"с**а","want":["с**а"]}
+{"name":"m_sukin","in":"с*кин","want":["с*кин"]}
+{"name":"m_suchka","in":"с*чка","want":["с*чка"]}
+{"name":"m_blya_short","in":"б*я","want":["б*я"]}
+{"name":"m_blyat","in":"бл*ть","want":["бл*ть"]}
+{"name":"m_blyad_second_letter","in":"б*ядь","want":["б*ядь"]}
+{"name":"m_blyad_two_masks","in":"бл**ь","want":["бл**ь"]}
+{"name":"m_pizdec","in":"п*здец","want":["п*здец"]}
+{"name":"m_pizdec_two_masks","in":"п**дец","want":["п**дец"]}
+{"name":"m_pizdec_two_hashes","in":"п##дец","want":["п##дец"]}
+{"name":"m_pizdec_third_letter","in":"пи*дец","want":["пи*дец"]}
+{"name":"m_pizdec_fourth_letter","in":"пиз*ец","want":["пиз*ец"]}
+{"name":"m_pizda","in":"п*зда","want":["п*зда"]}
+{"name":"m_ebat_second_letter","in":"е*ать","want":["е*ать"]}
+{"name":"m_ebat_third_letter","in":"еб*ть","want":["еб*ть"]}
+{"name":"m_prefix_za","in":"за*бал","want":["за*бал"]}
+{"name":"m_prefix_za_root_hidden","in":"за**ал","want":["за**ал"]}
+{"name":"m_prefix_za_ebis","in":"за*бись","want":["за*бись"]}
+{"name":"m_prefix_na","in":"на*бал","want":["на*бал"]}
+{"name":"m_prefix_po","in":"по*бать","want":["по*бать"]}
+{"name":"m_prefix_vy","in":"вы*бать","want":["вы*бать"]}
+{"name":"m_prefix_do_root_hidden","in":"до**ался","want":["до**ался"]}
+{"name":"m_prefix_u","in":"у*бок","want":["у*бок"]}
+{"name":"m_prefix_o_hui","in":"о*уеть","want":["о*уеть"]}
+{"name":"m_prefix_na_glued","in":"нах*й","want":["нах*й"]}
+{"name":"m_prefix_po_hash","in":"по#уй","want":["по#уй"]}
+{"name":"m_prefix_ni","in":"них*я","want":["них*я"]}
+{"name":"m_hujnya","in":"х*йня","want":["х*йня"]}
+{"name":"m_ohuenno","in":"оху*нно","want":["оху*нно"]}
+{"name":"m_prefix_ras","in":"расп*здяй","want":["расп*здяй"]}
+{"name":"m_prefix_s_pizd","in":"сп*здил","want":["сп*здил"]}
+{"name":"m_prefix_ot_two_masks","in":"отп**дить","want":["отп**дить"]}
+{"name":"m_mudak","in":"м*дак","want":["м*дак"]}
+{"name":"m_mudila","in":"муд*ла","want":["муд*ла"]}
+{"name":"m_pidor","in":"п*дор","want":["п*дор"]}
+{"name":"m_pidoras_two_masks","in":"п*д*рас","want":["п*д*рас"]}
+{"name":"m_pedik","in":"п*дик","want":["п*дик"]}
+{"name":"m_gandon","in":"г*ндон","want":["г*ндон"]}
+{"name":"m_zalupa","in":"з*лупа","want":["з*лупа"]}
+{"name":"m_shljuha","in":"шл*ха","want":["шл*ха"]}
+{"name":"m_govno","in":"г*вно","want":["г*вно"]}
+{"name":"m_dermo","in":"д*рьмо","want":["д*рьмо"]}
+{"name":"m_drochit","in":"др*чить","want":["др*чить"]}
+{"name":"m_manda","in":"м*нда","want":["м*нда"]}
+{"name":"m_sranyj","in":"ср*ный","want":["ср*ный"]}
+{"name":"m_trahal","in":"тр*хал","want":["тр*хал"]}
+{"name":"m_dolboeb","in":"долбо*б","want":["долбо*б"]}
+{"name":"m_hard_sign_hidden","in":"под*ебал","want":["под*ебал"]}
+{"name":"m_hard_sign_hidden_v","in":"в*ебать","want":["в*ебать"]}
+{"name":"m_hard_sign_hidden_s","in":"с*ебался","want":["с*ебался"]}
+{"name":"m_vowel_after_hard_sign","in":"съ*бался","want":["съ*бался"]}
+{"name":"m_four_in_message","in":"с*ка х*й бл*ть п*здец","want":["с*ка","х*й","бл*ть","п*здец"]}
+{"name":"m_next_to_plain_swear","in":"ты б*ядь и сука","want":["б*ядь","сука"]}
+{"name":"m_in_phrase","in":"пошел на х#й отсюда","want":["х#й"]}
+{"name":"m_before_punctuation","in":"ах ты с*ка!","want":["с*ка"]}
+{"name":"m_edge_stars_trimmed","in":"*с*ка*","want":["с*ка"]}
+{"name":"m_markdown_bold","in":"**бл*ть**","want":["бл*ть"]}
+{"name":"m_trailing_hash","in":"х*й#","want":["х*й"]}
+{"name":"m_before_digit","in":"х*й2","want":["х*й"]}
+{"name":"m_todo_separator_after","in":"вот с*ка*улыбнулся","want":["с*ка*улыбнулся"]}
+{"name":"m_separator_keeps_plain_swear","in":"привет*ебать","want":["ебать"]}
+{"name":"m_separator_keeps_plain_swear_hash","in":"держи#сука","want":["сука"]}

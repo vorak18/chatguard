@@ -204,6 +204,13 @@ func TestModerateScenarios(t *testing.T) {
 			}}},
 		},
 		{
+			name: "ooc masked swear with the model unavailable is blocked",
+			steps: []step{{player: "p1", text: "/b х*й знает", mlErr: mlclient.ErrUnavailable, want: want{
+				channel: policy.ChannelOOC, action: policy.ActionBlock, degraded: true,
+				reasons: codes(policy.ReasonProfanity, policy.ReasonMLUnavailable), matches: 1,
+			}}},
+		},
+		{
 			name: "ooc without swearing with the model unavailable is allowed degraded",
 			steps: []step{{player: "p1", text: "/b всем привет", mlErr: mlclient.ErrUnavailable, want: want{
 				channel: policy.ChannelOOC, action: policy.ActionAllow, degraded: true,

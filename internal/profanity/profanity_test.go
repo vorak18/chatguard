@@ -104,6 +104,17 @@ func TestCleanCorpusIsNotProfane(t *testing.T) {
 	}
 }
 
+// The thresholds above are met by the older corpora alone, so the masked ones
+// need their own floor.
+func TestMaskedCorpusSize(t *testing.T) {
+	if n := len(goldenLines(t, "profane_masked.jsonl")); n < 50 {
+		t.Errorf("masked obscene cases: got %d, want at least 50", n)
+	}
+	if n := len(goldenLines(t, "clean_masked.txt")); n < 60 {
+		t.Errorf("masked clean lines: got %d, want at least 60", n)
+	}
+}
+
 // TestCleanCorpusContainsRoots keeps the clean corpus a Scunthorpe test:
 // without words that carry a root inside or at the start, zero false
 // positives would prove nothing.
