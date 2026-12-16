@@ -17,12 +17,12 @@ MAX_LENGTH = 16  # 14 tokens of text per window, the stride is 16 // 4 = 4 token
 
 
 def tiny_tokenizer(directory: Path) -> Any:
-    from transformers import BertTokenizerFast
+    from transformers import BertTokenizer
 
     vocab = ["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", "да", "тебя", "убью"]
     vocab_file = directory / "vocab.txt"
     vocab_file.write_text("\n".join(vocab) + "\n", encoding="utf-8", newline="\n")
-    return BertTokenizerFast(str(vocab_file), do_lower_case=False)
+    return BertTokenizer(str(vocab_file), do_lower_case=False)
 
 
 def bigram_model(tokenizer: Any) -> Callable[[dict[str, Any]], FloatArray]:

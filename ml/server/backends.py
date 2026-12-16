@@ -10,7 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ml.data.manifest import file_sha256
-from ml.encoding import encode
+from ml.encoding import encode_windows
 from ml.eval.metrics import FloatArray
 from ml.train.baseline import LABELS, MANIFEST_FILE
 from ml.train.baseline import load_model as load_tfidf
@@ -22,6 +22,10 @@ BERT_MODELS_DIR = Path("var/models/rubert-tiny2")
 
 # texts -> (len(texts), len(LABELS)) probabilities in LABELS order
 Scorer = Callable[[Sequence[str]], FloatArray]
+# encoded windows -> (windows, len(LABELS)) probabilities
+Forward = Callable[[dict[str, NDArray[np.int64]]], FloatArray]
+# A batch of long texts can make many windows; the model sees them this many at a time.
+WINDOWS_PER_PASS = 64
 
 
 @dataclass(frozen=True)
@@ -103,11 +107,11 @@ def onnx_scorer(model_dir: Path, manifest: dict[str, Any], intra_op_threads: int
     tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True)
     max_length = int(manifest["max_length"])
 
-    def score(texts: Sequence[str]) -> FloatArray:
-        logits = session.run(["logits"], encode(tokenizer, texts, max_length))[0]
+    def forward(inputs: dict[str, NDArray[np.int64]]) -> FloatArray:
+        logits = session.run(["logits"], inputs)[0]
         return _sigmoid(np.asarray(logits, dtype=np.float32))
 
-    return score
+    return window_max_scorer(forward, tokenizer, max_length)
 
 
 def torch_scorer(model_dir: Path, manifest: dict[str, Any], intra_op_threads: int = 0) -> Scorer:
@@ -124,13 +128,33 @@ def torch_scorer(model_dir: Path, manifest: dict[str, Any], intra_op_threads: in
     tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True)
     max_length = int(manifest["max_length"])
 
-    def score(texts: Sequence[str]) -> FloatArray:
-        batch = {
-            name: torch.from_numpy(values) for name, values in encode(tokenizer, texts, max_length).items()
-        }
+    def forward(inputs: dict[str, NDArray[np.int64]]) -> FloatArray:
+        batch = {name: torch.from_numpy(values) for name, values in inputs.items()}
         with torch.inference_mode():
             logits = model(**batch).logits
         return _sigmoid(logits.numpy())
+
+    return window_max_scorer(forward, tokenizer, max_length)
+
+
+def window_max_scorer(
+    forward: Forward, tokenizer: Any, max_length: int, windows_per_pass: int = WINDOWS_PER_PASS
+) -> Scorer:
+    """Scores every window of max_length tokens of a text and keeps each label's highest score.
+
+    The model reads max_length tokens. Truncating to them let a threat behind 150 filler words pass
+    unread. Consecutive windows share a quarter of max_length, so a phrase up to that long is whole in
+    one of them. A text that fits gets one window, scored as before.
+    """
+
+    def score(texts: Sequence[str]) -> FloatArray:
+        inputs, owners = encode_windows(tokenizer, texts, max_length, max_length // 4)
+        scores = np.full((len(texts), len(LABELS)), -np.inf)
+        for start in range(0, len(owners), windows_per_pass):
+            part = slice(start, start + windows_per_pass)
+            window_scores = forward({name: values[part] for name, values in inputs.items()})
+            np.maximum.at(scores, owners[part], window_scores)
+        return scores
 
     return score
 
