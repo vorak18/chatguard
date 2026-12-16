@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: chatguard
+    static_configs:
+      - targets: ["chatguard:8080"]

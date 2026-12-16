@@ -1,0 +1,22 @@
+# syntax=docker/dockerfile:1
+# Build context: the repository root (see deploy/docker-compose.yml).
+
+ARG GO_VERSION=1.27.1
+
+FROM golang:${GO_VERSION} AS build
+WORKDIR /src
+# Bind-mounting the sources keeps the tool modules in go.mod (buf,
+# golangci-lint) out of the image: only what ./cmd/chatguard imports is fetched.
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=bind,target=. \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/chatguard ./cmd/chatguard
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/chatguard /usr/local/bin/chatguard
+COPY configs/policy.yaml /etc/chatguard/policy.yaml
+ENV CHATGUARD_CONFIG=/etc/chatguard/policy.yaml \
+    CHATGUARD_HTTP_ADDR=:8080
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/chatguard"]

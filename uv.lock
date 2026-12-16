@@ -119,6 +119,10 @@ dev = [
     { name = "types-protobuf" },
     { name = "types-pyyaml" },
 ]
+serve = [
+    { name = "onnxruntime" },
+    { name = "transformers" },
+]
 train = [
     { name = "onnx" },
     { name = "onnxruntime" },
@@ -152,6 +156,10 @@ dev = [
     { name = "types-jsonschema" },
     { name = "types-protobuf" },
     { name = "types-pyyaml" },
+]
+serve = [
+    { name = "onnxruntime" },
+    { name = "transformers" },
 ]
 train = [
     { name = "onnx" },

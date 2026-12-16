@@ -25,11 +25,15 @@ dev = [
     "types-protobuf",
     "types-jsonschema",
 ]
-train = [
-    "torch",
-    "transformers",
-    "onnx",
+# What ml.server needs for the ONNX backend; the serving image installs only this group.
+serve = [
     "onnxruntime",
+    "transformers",
+]
+train = [
+    { include-group = "serve" },
+    "torch",
+    "onnx",
     "onnxscript",  # required by the dynamo ONNX exporter of torch
     "ruamel.yaml",
 ]
