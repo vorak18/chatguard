@@ -32,8 +32,10 @@ def test_all_negatives_include_rows_toxic_for_another_label() -> None:
 
 
 def test_report_has_both_negative_sets_and_a_deduplicated_block(tmp_path: Path, deobf_binary: Path) -> None:
-    # Every line gets a twin that differs by punctuation only, so some pairs straddle the split.
-    lines = [variant for line in synthetic_lines(SMOKE_DATASET) for variant in (line, line + " !!!")]
+    # Every fourth line gets a twin that differs by punctuation only, so some pairs straddle the
+    # split while most test rows, and every label, survive the filter.
+    base = synthetic_lines([(labels, 3 * count) for labels, count in SMOKE_DATASET])
+    lines = [*base, *(line + " !!!" for line in base[::4])]
     raw = write_raw(tmp_path / "raw.txt", lines)
     processed = tmp_path / "processed"
     manifest_path = tmp_path / "data_manifest.json"

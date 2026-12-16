@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pyarrow.parquet as pq
 import pytest
-from transformers import BertConfig, BertForSequenceClassification, BertTokenizer
+from transformers import BertConfig, BertModel, BertTokenizer
 
 from ml.data.pipeline import run_pipeline
 from ml.eval.baseline_report import write_report
@@ -42,9 +42,8 @@ def tiny_base_model(directory: Path) -> Path:
         num_attention_heads=2,
         intermediate_size=64,
         max_position_embeddings=64,
-        num_labels=len(LABELS),
     )
-    BertForSequenceClassification(config).save_pretrained(directory)
+    BertModel(config).save_pretrained(directory)
     return directory
 
 

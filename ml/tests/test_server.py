@@ -4,6 +4,7 @@ import asyncio
 import threading
 import time
 from collections.abc import Awaitable, Callable, Sequence
+from typing import Any
 
 import grpc
 import numpy as np
@@ -18,6 +19,7 @@ from ml.server.service import ServiceConfig
 
 SERVICE_NAME = "chatguard.v1.ToxicityClassifier"
 HOLD = "hold"
+Stub = Any  # grpcio-tools generates no typed async stub
 
 
 def scores_of(text: str) -> tuple[float, float, float]:
@@ -65,7 +67,7 @@ def loaded(scorer: Callable[[Sequence[str]], FloatArray]) -> LoadedModel:
     )
 
 
-Body = Callable[[inference_pb2_grpc.ToxicityClassifierAsyncStub, grpc.aio.Channel], Awaitable[None]]
+Body = Callable[[Stub, grpc.aio.Channel], Awaitable[None]]
 
 
 def run_server(body: Body, scorer: FakeScorer, config: ServiceConfig | None = None) -> None:
@@ -105,7 +107,7 @@ def test_predictions_keep_request_order_and_ids() -> None:
     texts = ["да", "два слова", "третье сообщение длиннее", ""]
     items = [inference_pb2.Item(id=key, text=text) for key, text in zip("zyxw", texts, strict=True)]
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         response = await stub.ClassifyBatch(inference_pb2.ClassifyBatchRequest(items=items))
         assert [p.id for p in response.predictions] == ["z", "y", "x", "w"]
         for prediction, text in zip(response.predictions, texts, strict=True):
@@ -117,7 +119,7 @@ def test_predictions_keep_request_order_and_ids() -> None:
 
 
 def test_inference_time_is_the_forward_pass() -> None:
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         response = await stub.ClassifyBatch(request("привет"))
         assert response.inference_micros >= 40_000
 
@@ -125,7 +127,7 @@ def test_inference_time_is_the_forward_pass() -> None:
 
 
 def test_model_info_describes_the_loaded_model() -> None:
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         info = await stub.GetModelInfo(inference_pb2.GetModelInfoRequest())
         assert info.model_id == "fake-1"
         assert info.family == inference_pb2.MODEL_FAMILY_RUBERT_TINY2
@@ -156,7 +158,7 @@ def test_model_info_describes_the_loaded_model() -> None:
 def test_invalid_arguments(bad: inference_pb2.ClassifyBatchRequest, detail: str) -> None:
     scorer = FakeScorer()
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         warmup_calls = len(scorer.calls)
         code, details = await status_of(stub.ClassifyBatch(bad))
         assert code is grpc.StatusCode.INVALID_ARGUMENT
@@ -167,7 +169,7 @@ def test_invalid_arguments(bad: inference_pb2.ClassifyBatchRequest, detail: str)
 
 
 def test_limits_are_inclusive() -> None:
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         response = await stub.ClassifyBatch(request("приве", "ну", "эх"))
         assert len(response.predictions) == 3
 
@@ -179,7 +181,7 @@ def test_text_that_is_not_utf8_is_invalid() -> None:
     broken = valid.replace(b"ab", b"\xff\xfe")
     assert broken != valid
 
-    async def body(_: inference_pb2_grpc.ToxicityClassifierAsyncStub, channel: grpc.aio.Channel) -> None:
+    async def body(_: Stub, channel: grpc.aio.Channel) -> None:
         raw_call = channel.unary_unary(f"/{SERVICE_NAME}/ClassifyBatch")
         code, _details = await status_of(raw_call(broken))
         assert code is grpc.StatusCode.INVALID_ARGUMENT
@@ -188,7 +190,7 @@ def test_text_that_is_not_utf8_is_invalid() -> None:
 
 
 def test_unknown_model_id_is_not_found() -> None:
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         code, _details = await status_of(stub.ClassifyBatch(request("да", model_id="other")))
         assert code is grpc.StatusCode.NOT_FOUND
         response = await stub.ClassifyBatch(request("да", model_id="fake-1"))
@@ -229,7 +231,7 @@ def test_unavailable_and_not_serving_until_loaded() -> None:
 def test_short_deadline_is_refused_without_running_the_model() -> None:
     scorer = FakeScorer(delay=0.3)
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         code, details = await status_of(stub.ClassifyBatch(request("срочно"), timeout=0.1))
         assert code is grpc.StatusCode.DEADLINE_EXCEEDED
         assert "estimate" in details
@@ -244,7 +246,7 @@ def test_short_deadline_is_refused_without_running_the_model() -> None:
 def test_estimate_recovers_after_a_slow_spell() -> None:
     scorer = FakeScorer(delay=0.5)
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         scorer.delay = 0.0
         for attempt in range(200):
             try:
@@ -262,7 +264,7 @@ def test_estimate_recovers_after_a_slow_spell() -> None:
 def test_full_queue_is_resource_exhausted() -> None:
     scorer = FakeScorer()
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         running = asyncio.ensure_future(stub.ClassifyBatch(request(f"{HOLD} раз")))
         await until(lambda: scorer.active == 1)
         waiting = asyncio.ensure_future(stub.ClassifyBatch(request("два")))
@@ -281,7 +283,7 @@ def test_full_queue_is_resource_exhausted() -> None:
 def test_deadline_that_expires_in_the_queue_never_reaches_the_model() -> None:
     scorer = FakeScorer()
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         running = asyncio.ensure_future(stub.ClassifyBatch(request(f"{HOLD} раз")))
         await until(lambda: scorer.active == 1)
         code, _details = await status_of(stub.ClassifyBatch(request("в очереди"), timeout=0.2))
@@ -297,7 +299,7 @@ def test_deadline_that_expires_in_the_queue_never_reaches_the_model() -> None:
 def test_an_abandoned_batch_keeps_its_worker_slot() -> None:
     scorer = FakeScorer()
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         code, _details = await status_of(stub.ClassifyBatch(request(f"{HOLD} брошен"), timeout=0.2))
         assert code is grpc.StatusCode.DEADLINE_EXCEEDED
         follower = asyncio.ensure_future(stub.ClassifyBatch(request("следующий")))
@@ -313,7 +315,7 @@ def test_an_abandoned_batch_keeps_its_worker_slot() -> None:
 def test_at_most_workers_batches_run_at_once() -> None:
     scorer = FakeScorer(delay=0.05)
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         await asyncio.gather(*(stub.ClassifyBatch(request(f"сообщение {i}")) for i in range(8)))
         assert scorer.max_active == 2
 
@@ -327,7 +329,7 @@ def test_scorer_failure_is_an_error_and_the_server_keeps_serving() -> None:
                 raise RuntimeError("model blew up")
             return super().__call__(texts)
 
-    async def body(stub: inference_pb2_grpc.ToxicityClassifierAsyncStub, _: grpc.aio.Channel) -> None:
+    async def body(stub: Stub, _: grpc.aio.Channel) -> None:
         code, _details = await status_of(stub.ClassifyBatch(request("сломано")))
         assert code is grpc.StatusCode.INTERNAL
         assert len((await stub.ClassifyBatch(request("работает"))).predictions) == 1
