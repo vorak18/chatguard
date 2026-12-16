@@ -24,14 +24,14 @@ limits:
 channels:
   rp_command:
     prefixes: ["/me", "/do", "/try", "/todo"]
-    thresholds: { obscenity: 0.0012773887, insult: 0.013640903, threat: 0.0011096295 }
+    thresholds: { obscenity: 0.012658733, insult: 0.8869027, threat: 0.04636791 }
     on_toxic: block
     on_ml_unavailable: block
     profanity: block
 
   ooc:
     prefixes: ["/b", "/vr", "/ad"]
-    thresholds: { obscenity: 0.009815243, insult: 0.78032017, threat: 0.026722377 }
+    thresholds: { obscenity: 0.08405493, insult: 0.98434645, threat: 0.51165664 }
     on_toxic: block
     on_ml_unavailable: allow_degraded
     profanity: block
@@ -39,7 +39,7 @@ channels:
   # OBSCENITY in OK.ru means sexual violence, not swearing; swearing is the
   # profanity lexicon and is allowed in character speech.
   ic:
-    thresholds: { obscenity: 0.029134616, threat: 0.19802004 }
+    thresholds: { obscenity: 0.76461715, threat: 0.9798207 }
     on_toxic: alert
     on_ml_unavailable: allow_degraded
     profanity: allow
@@ -49,7 +49,7 @@ channels:
 unknown_command_channel: ooc
 
 escalation:
-  thresholds: { insult: 0.78032017, threat: 0.026722377, obscenity: 0.009815243 }
+  thresholds: { insult: 0.98434645, threat: 0.51165664, obscenity: 0.08405493 }
   horizon: 10m
   toxic_events: 4
   action: alert
