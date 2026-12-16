@@ -387,11 +387,18 @@ func TestCallsCancelledBeforeSendCauseNoRPC(t *testing.T) {
 
 // TestQueueOverflowFailsFast runs on the real clock: the point is the wall
 // time of a refused call.
+// TestQueueOverflowFailsFast runs on the real clock: the point is the wall
+// time of a refused call.
 func TestQueueOverflowFailsFast(t *testing.T) {
-	const queue, calls = 2, 9
+	const queue = 2
 	release := make(chan struct{})
+	arrived := make(chan struct{}, 1)
 	s := newFakeServer()
 	s.handle = func(ctx context.Context) error {
+		select {
+		case arrived <- struct{}{}:
+		default:
+		}
 		select {
 		case <-release:
 			return nil
@@ -412,35 +419,43 @@ func TestQueueOverflowFailsFast(t *testing.T) {
 		}
 	})
 
-	results := make(chan outcome, calls)
-	for range calls {
-		go func() {
-			start := time.Now()
-			p, err := c.Classify(t.Context(), "x")
-			results <- outcome{pred: p, err: err, elapsed: time.Since(start)}
-		}()
+	first := classifyAsync(t.Context(), c, "first")
+	<-arrived
+	// The server holds the first batch, the batcher then holds one call waiting
+	// for a slot and the queue takes the rest. A filler times out on its own
+	// context but keeps its place until the batcher sends it, which cannot
+	// happen while the server is blocked.
+	for accepted := 0; ; accepted++ {
+		if accepted > 1+queue {
+			t.Fatalf("%d calls accepted behind a blocked batch, want at most %d", accepted, 1+queue)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Millisecond)
+		_, err := c.Classify(ctx, "filler")
+		cancel()
+		if errors.Is(err, mlclient.ErrOverloaded) {
+			break
+		}
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("filler: error %v, want a queued call timing out", err)
+		}
 	}
 
-	// One batch in flight, one held by the batcher, queue in the channel: the
-	// rest must be refused while the server holds the first batch.
-	accepted := 1 + 1 + queue
-	for refused := 0; refused < calls-accepted; {
-		o := <-results
-		if !errors.Is(o.err, mlclient.ErrOverloaded) {
-			t.Fatalf("call finished with %v while the server was blocked, want ErrOverloaded", o.err)
+	for i := range 50 {
+		start := time.Now()
+		_, err := c.Classify(t.Context(), "x")
+		elapsed := time.Since(start)
+		if !errors.Is(err, mlclient.ErrOverloaded) {
+			t.Fatalf("call %d on a full queue: error %v, want ErrOverloaded", i, err)
 		}
-		if o.elapsed >= time.Millisecond {
-			t.Errorf("ErrOverloaded after %v, want under 1ms", o.elapsed)
+		if elapsed >= time.Millisecond {
+			t.Errorf("call %d: ErrOverloaded after %v, want under 1ms", i, elapsed)
 		}
-		refused++
 	}
+
 	close(release)
 	released = true
-	for range accepted {
-		o := <-results
-		if o.err != nil && !errors.Is(o.err, mlclient.ErrOverloaded) {
-			t.Errorf("accepted call: %v", o.err)
-		}
+	if o := <-first; o.err != nil {
+		t.Errorf("first call: %v", o.err)
 	}
 }
 
@@ -543,6 +558,9 @@ func TestClassifyRejectsTextOverServerLimit(t *testing.T) {
 		if _, err := c.Classify(t.Context(), "123456789"); !errors.Is(err, mlclient.ErrTextTooLong) {
 			t.Errorf("Classify error = %v, want ErrTextTooLong", err)
 		}
+		if _, err := c.Classify(t.Context(), "bad\xff"); !errors.Is(err, mlclient.ErrInvalidText) {
+			t.Errorf("Classify of invalid UTF-8: error %v, want ErrInvalidText", err)
+		}
 		if _, err := c.Classify(t.Context(), "12345678"); err != nil {
 			t.Errorf("Classify at the limit: %v", err)
 		}
@@ -629,8 +647,10 @@ func TestBreaker(t *testing.T) {
 				}
 				open(t, c, s)
 
-				// Advances the bubble's fake clock; no real time passes.
+				// Advances the bubble's fake clock; no real time passes. Wait
+				// lets the cooldown timer that fires at the same instant run.
 				time.Sleep(cooldown)
+				synctest.Wait()
 				gate := make(chan struct{})
 				s.set(false, gate)
 				probe := classifyAsync(t.Context(), c, "probe")
@@ -659,6 +679,7 @@ func TestBreaker(t *testing.T) {
 			open(t, c, s)
 
 			time.Sleep(cooldown)
+			synctest.Wait()
 			if _, err := c.Classify(t.Context(), "probe"); status.Code(err) != codes.Unavailable {
 				t.Fatalf("probe: error %v, want status UNAVAILABLE", err)
 			}
@@ -666,10 +687,12 @@ func TestBreaker(t *testing.T) {
 				t.Fatalf("after a failed probe: error %v, want ErrUnavailable", err)
 			}
 			time.Sleep(cooldown - time.Millisecond)
+			synctest.Wait()
 			if _, err := c.Classify(t.Context(), "x"); !errors.Is(err, mlclient.ErrUnavailable) {
 				t.Fatalf("before the second cooldown ends: error %v, want ErrUnavailable", err)
 			}
 			time.Sleep(time.Millisecond)
+			synctest.Wait()
 			s.set(false, nil)
 			if _, err := c.Classify(t.Context(), "probe"); err != nil {
 				t.Fatalf("second probe: %v", err)
@@ -703,8 +726,10 @@ func TestBreaker(t *testing.T) {
 func TestCloseWaitsForBatchesInFlight(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		gate := make(chan struct{})
+		arrived := make(chan struct{}, 1)
 		s := newFakeServer()
 		s.handle = func(ctx context.Context) error {
+			arrived <- struct{}{}
 			select {
 			case <-gate:
 				return nil
@@ -713,6 +738,8 @@ func TestCloseWaitsForBatchesInFlight(t *testing.T) {
 			}
 		}
 		cfg := baseConfig()
+		cfg.MaxBatch = 1
+		cfg.MaxInFlight = 1
 		cfg.DialOptions = []grpc.DialOption{serve(t, s)}
 		c, err := mlclient.Dial(t.Context(), cfg, normalizerVersion)
 		if err != nil {
@@ -720,6 +747,9 @@ func TestCloseWaitsForBatchesInFlight(t *testing.T) {
 		}
 
 		inFlight := classifyAsync(t.Context(), c, "in flight")
+		<-arrived
+		// With MaxInFlight 1 this call waits in the batcher, not on the server.
+		waiting := classifyAsync(t.Context(), c, "waiting")
 		synctest.Wait()
 		closed := make(chan error, 1)
 		go func() { closed <- c.Close() }()
@@ -733,6 +763,9 @@ func TestCloseWaitsForBatchesInFlight(t *testing.T) {
 		close(gate)
 		if o := <-inFlight; o.err != nil {
 			t.Errorf("in-flight call: %v", o.err)
+		}
+		if o := <-waiting; !errors.Is(o.err, mlclient.ErrClosed) {
+			t.Errorf("call not yet sent: error %v, want ErrClosed", o.err)
 		}
 		if err := <-closed; err != nil {
 			t.Errorf("Close: %v", err)
