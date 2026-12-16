@@ -3,6 +3,7 @@ package moderation_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"sync"
@@ -74,6 +75,14 @@ type fixture struct {
 
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
+	f := newFixtureWith(t, &fakeClassifier{})
+	return f
+}
+
+// newFixtureWith builds the service around c; f.classifier is set only when c
+// is a *fakeClassifier.
+func newFixtureWith(t *testing.T, c moderation.Classifier) *fixture {
+	t.Helper()
 	cfg, err := policy.LoadConfig("../../configs/policy.yaml")
 	if err != nil {
 		t.Fatal(err)
@@ -100,11 +109,11 @@ func newFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	f := &fixture{
-		classifier: &fakeClassifier{},
-		clock:      &clock{now: time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)},
-		cfg:        cfg,
+		clock: &clock{now: time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)},
+		cfg:   cfg,
 	}
-	f.svc = moderation.New(norm, dict, f.classifier, engine, tracker, f.clock.read)
+	f.classifier, _ = c.(*fakeClassifier)
+	f.svc = moderation.New(norm, dict, c, engine, tracker, f.clock.read)
 	return f
 }
 
@@ -322,6 +331,70 @@ func TestClassifierSeesNormalizedBody(t *testing.T) {
 	}
 	if !slices.Equal(f.classifier.texts, []string{"сука"}) {
 		t.Errorf("classifier got %q, want the normalized body without the command", f.classifier.texts)
+	}
+}
+
+// limitedClassifier refuses texts over maxBytes as mlclient does and scores
+// threat 1 for a text containing marker.
+type limitedClassifier struct {
+	maxBytes int
+	marker   string
+
+	mu    sync.Mutex
+	sizes []int
+}
+
+func (c *limitedClassifier) Classify(_ context.Context, text string) (mlclient.Prediction, error) {
+	c.mu.Lock()
+	c.sizes = append(c.sizes, len(text))
+	c.mu.Unlock()
+	if len(text) > c.maxBytes {
+		return mlclient.Prediction{}, fmt.Errorf("%w: %d > %d bytes", mlclient.ErrTextTooLong, len(text), c.maxBytes)
+	}
+	if strings.Contains(text, c.marker) {
+		return threat, nil
+	}
+	return clean, nil
+}
+
+// NFKC turns one U+FDFA (3 bytes) into 18 letters (33 bytes), so a message
+// within the HTTP limit can come out of the normalizer longer than the model
+// takes. The refusal must not turn into a degraded pass.
+func TestMessageGrownPastModelLimitIsStillScored(t *testing.T) {
+	const modelLimit = 4096
+	ligatures := strings.Repeat("\uFDFA", 330)
+	flagged := codes(policy.ReasonLabelThreshold)
+	cases := []struct {
+		name string
+		step step
+	}{
+		{"threat before the filler in ooc", step{text: "/b ты сдохнешь " + ligatures, pred: threat,
+			want: want{channel: policy.ChannelOOC, action: policy.ActionBlock, reasons: flagged}}},
+		{"threat after the filler in ooc", step{text: "/b " + ligatures + " ты сдохнешь", pred: threat,
+			want: want{channel: policy.ChannelOOC, action: policy.ActionBlock, reasons: flagged}}},
+		{"threat in rp command", step{text: "/me " + ligatures + " ты сдохнешь", pred: threat,
+			want: want{channel: policy.ChannelRPCommand, action: policy.ActionBlock, reasons: flagged}}},
+		{"threat in ic alerts", step{text: "ты сдохнешь " + ligatures, pred: threat,
+			want: want{channel: policy.ChannelIC, action: policy.ActionAllow, adminAlert: true, reasons: flagged}}},
+		{"clean message passes scored", step{text: "/b привет " + ligatures, pred: clean,
+			want: want{channel: policy.ChannelOOC, action: policy.ActionAllow}}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if n := len(tc.step.text); n > 1024 {
+				t.Fatalf("message is %d bytes, want it within the HTTP limit of 1024", n)
+			}
+			model := &limitedClassifier{maxBytes: modelLimit, marker: "сдохнешь"}
+			f := newFixtureWith(t, model)
+			v, err := f.svc.Moderate(t.Context(), moderation.Message{PlayerID: "p1", Text: tc.step.text})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(v.NormalizedText) <= modelLimit {
+				t.Fatalf("normalized text is %d bytes, want it over the model limit %d", len(v.NormalizedText), modelLimit)
+			}
+			checkVerdict(t, 0, tc.step, v)
+		})
 	}
 }
 
