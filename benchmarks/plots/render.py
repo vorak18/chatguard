@@ -92,6 +92,10 @@ def plot_restoration(report: Mapping[str, Any], out: Path) -> Path:
     rates = {**section["by_family"], ALL: section["restoration_rate"]}
     figure, axes = plt.subplots(figsize=(7.5, 4.2))
     axes.barh(range(len(families)), [rates[f] for f in families], height=0.6, color=BLUE)
+    # A bar of zero length is invisible and reads as missing data.
+    for row, family in enumerate(families):
+        if rates[family] == 0:
+            axes.text(0.008, row, "0", va="center", color=MUTED)
     _family_axis(axes, families)
     axes.set_xlim(0, 1)
     axes.set_xlabel("доля токсичных сообщений, восстановленных до нормализованного оригинала (0–1)")
@@ -223,6 +227,14 @@ def plot_latency(report: Mapping[str, Any], out: Path) -> Path:
         legend |= dict(zip(labels, handles, strict=True))
     figure.legend(
         legend.values(), legend.keys(), loc="lower center", bbox_to_anchor=(0.5, -0.05), ncols=len(legend)
+    )
+    figure.text(
+        0.5,
+        -0.08,
+        "p50 и p99 считаются по всем ответам, включая быстрые отказы. "
+        "При батче N один запрос gRPC несёт N сообщений.",
+        ha="center",
+        color=MUTED,
     )
     figure.tight_layout()
     return _finish(figure, out)
