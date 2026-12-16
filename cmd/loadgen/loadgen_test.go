@@ -307,3 +307,26 @@ func TestReadTextsDropsWhatTheServiceRejects(t *testing.T) {
 		t.Error("want an error for a broken line")
 	}
 }
+
+func TestMeanBatchSizeComesFromTheServiceHistogram(t *testing.T) {
+	before, err := parseMetrics(bytes.NewReader([]byte(
+		"# HELP x y\nchatguard_ml_batch_size_sum 10\nchatguard_ml_batch_size_count 10\n")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := parseMetrics(bytes.NewReader([]byte(
+		"chatguard_ml_batch_size_sum 110\nchatguard_ml_batch_size_count 30\n" +
+			"chatguard_degraded_total{reason=\"overloaded\"} 7\n")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := meanBatchSize(before, after); got == nil || *got != 5 {
+		t.Errorf("mean batch size = %v, want 100 items / 20 batches", got)
+	}
+	if got := meanBatchSize(after, after); got != nil {
+		t.Errorf("mean batch size = %v without batches, want none", *got)
+	}
+	if after[`chatguard_degraded_total{reason="overloaded"}`] != 7 {
+		t.Errorf("labelled series are lost: %v", after)
+	}
+}
