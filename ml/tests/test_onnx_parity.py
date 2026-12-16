@@ -5,11 +5,13 @@ import pytest
 
 from ml.data.manifest import DEFAULT_MANIFEST, DEFAULT_PROCESSED, load_split
 from ml.server.backends import BERT_MODELS_DIR, load_model, newest_model_dir
-from ml.train.export_onnx import PARITY_TOLERANCE
 
 
 @pytest.mark.slow
+@pytest.mark.local_model
 def test_onnx_matches_torch_on_val_texts() -> None:
+    from ml.train.export_onnx import PARITY_TOLERANCE
+
     model_dir = newest_model_dir(BERT_MODELS_DIR)
     texts = load_split(DEFAULT_PROCESSED, "val", DEFAULT_MANIFEST).column("text_norm").to_pylist()[:256]
     assert len(texts) == 256

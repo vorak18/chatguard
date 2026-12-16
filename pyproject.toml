@@ -62,6 +62,7 @@ pythonpath = [".", "gen/python"]
 markers = [
     "slow: long-running tests, excluded from the default run",
     "gpu: tests that need a CUDA device",
+    "local_model: tests that need the trained model and processed data under var/",
 ]
 
 [tool.ruff]

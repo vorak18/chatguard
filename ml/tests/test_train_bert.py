@@ -1,4 +1,7 @@
-"""Training, export and the final report end to end on CPU, with a tiny randomly initialised BERT."""
+"""Training, export and the final report end to end on CPU, with a tiny randomly initialised BERT.
+
+torch and transformers are imported inside the functions that train: see test_import_cost.
+"""
 
 import json
 from pathlib import Path
@@ -7,7 +10,6 @@ from typing import Any
 import numpy as np
 import pyarrow.parquet as pq
 import pytest
-from transformers import BertConfig, BertModel, BertTokenizer
 
 from ml.data.pipeline import run_pipeline
 from ml.eval.baseline_report import write_report
@@ -21,14 +23,14 @@ from ml.tests.synthetic import (
     synthetic_lines,
     write_raw,
 )
-from ml.train.bert import BertTrainConfig, train_bert
-from ml.train.export_onnx import PARITY_TOLERANCE, export_onnx
 
 LABELS = ["obscenity", "insult", "threat"]
 
 
 def tiny_base_model(directory: Path) -> Path:
     """A checkpoint in the layout of rubert-tiny2, small enough to train in seconds without network."""
+    from transformers import BertConfig, BertModel, BertTokenizer
+
     words = [*ADJECTIVES, *NOUNS, *PLACES, *(w for group in CLASS_WORDS.values() for w in group)]
     vocab = ["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *dict.fromkeys(words)]
     directory.mkdir(parents=True)
@@ -47,7 +49,11 @@ def tiny_base_model(directory: Path) -> Path:
     return directory
 
 
+@pytest.mark.slow
 def test_bert_smoke(tmp_path: Path, deobf_binary: Path) -> None:
+    from ml.train.bert import BertTrainConfig, train_bert
+    from ml.train.export_onnx import PARITY_TOLERANCE, export_onnx
+
     lines = synthetic_lines(SMOKE_DATASET)
     assert len(lines) == 200
     raw = write_raw(tmp_path / "raw" / "dataset.txt", lines)
