@@ -1,0 +1,14 @@
+# Datasets and weights stay out of the build context; compose mounts var/models.
+var/
+.git/
+.venv/
+**/__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.claude/
+.orchestration/
+docs/
+benchmarks/results/
+.env
+.env.*

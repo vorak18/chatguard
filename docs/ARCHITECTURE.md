@@ -64,7 +64,7 @@ benchmarks/
   golden/             манифест adversarial-набора (sha256, размеры)
   results/            JSON-отчёты замеров (малые, коммитятся)
   plots/              matplotlib-скрипты: results/*.json -> docs/img/*.png
-deploy/               Dockerfile.go, Dockerfile.ml, docker-compose.yml, prometheus.yml
+deploy/               Dockerfile.chatguard, Dockerfile.ml, docker-compose.yml, prometheus.yml
 docs/                 этот файл, img/
 var/                  gitignored: data/raw, data/processed, models, runs
 ```

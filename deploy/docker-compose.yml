@@ -1,0 +1,50 @@
+name: chatguard
+
+services:
+  ml:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.ml
+    volumes:
+      - ../var/models:/app/var/models:ro
+    ports:
+      - "15051:15051"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import sys, grpc
+          from grpc_health.v1 import health_pb2, health_pb2_grpc
+          stub = health_pb2_grpc.HealthStub(grpc.insecure_channel("127.0.0.1:15051"))
+          reply = stub.Check(health_pb2.HealthCheckRequest(), timeout=3)
+          sys.exit(0 if reply.status == health_pb2.HealthCheckResponse.SERVING else 1)
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      # On a CPU without AVX2 the ONNX model reaches SERVING about a minute
+      # after start; failures before this period do not count.
+      start_period: 180s
+
+  chatguard:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.chatguard
+    environment:
+      CHATGUARD_ML_ADDR: ml:15051
+    ports:
+      - "8080:8080"
+    depends_on:
+      ml:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    profiles: ["monitoring"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - chatguard

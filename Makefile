@@ -12,7 +12,7 @@ EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
 DEOBF_BIN := var/bin/deobf$(EXE)
 SLOW_TESTS ?= slow and not gpu
 
-.PHONY: setup doctor proto test-go test-ml test-ml-slow test lint fuzz perf data train-baseline train-bert calibrate serve-ml
+.PHONY: setup doctor proto test-go test-ml test-ml-slow test test-integration lint fuzz perf data train-baseline train-bert calibrate serve-ml run up
 
 setup:
 	uv sync
@@ -97,3 +97,13 @@ serve-ml:
 # Without -race: the budgets are for production builds.
 perf:
 	go test -tags perf -run '^TestPerf$$' -count=1 -v ./internal/deobfuscator ./internal/profanity ./internal/window
+
+run:
+	go run ./cmd/chatguard -config configs/policy.yaml
+
+up:
+	docker compose -f deploy/docker-compose.yml up --build
+
+# Starts `uv run python -m ml.server` with the newest var/models/baseline run.
+test-integration:
+	go test -race -count=1 -tags integration -run '^TestIntegration' ./cmd/chatguard
