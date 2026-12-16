@@ -161,7 +161,9 @@ def train_baseline(
     run_dir = runs_dir / run_id
     model_dir.mkdir(parents=True)
     run_dir.mkdir(parents=True)
-    (run_dir / "config.json").write_text(json.dumps(asdict(config), indent=2) + "\n", encoding="utf-8")
+    (run_dir / "config.json").write_text(
+        json.dumps(asdict(config), indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
     started = time.perf_counter()
     result = fit_baseline(train_texts, y_train, val_texts, y_val, config)
@@ -213,7 +215,9 @@ def train_baseline(
         "hardware": hardware(),
         "libraries": library_versions("scikit-learn", "numpy", "scipy", "pyarrow", "joblib"),
     }
-    (model_dir / MANIFEST_FILE).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (model_dir / MANIFEST_FILE).write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     log.info("model %s written to %s, %.1fs", manifest["model_id"], model_dir, train_seconds)
     return model_dir
 

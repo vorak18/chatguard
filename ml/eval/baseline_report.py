@@ -115,7 +115,7 @@ def write_report(
         "libraries": model_manifest["libraries"],
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     log.info("report written to %s", report_path)
     return report
 
