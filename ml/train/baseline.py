@@ -239,6 +239,7 @@ def main() -> None:
     parser.add_argument("--models-dir", type=Path, default=Path("var/models/baseline"))
     parser.add_argument("--runs-dir", type=Path, default=Path("var/runs"))
     parser.add_argument("--seed", type=int, default=1337)
+    parser.add_argument("--c-grid", type=float, nargs="+", default=list(BaselineConfig.c_grid))
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -247,7 +248,7 @@ def main() -> None:
         data_manifest_path=args.data_manifest,
         models_dir=args.models_dir,
         runs_dir=args.runs_dir,
-        config=BaselineConfig(seed=args.seed),
+        config=BaselineConfig(seed=args.seed, c_grid=tuple(args.c_grid)),
     )
     print(model_dir.as_posix())
 

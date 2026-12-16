@@ -23,3 +23,4 @@ jobs:
       - run: git diff --exit-code gen/
       - run: make lint
       - run: make test
+      - run: make test-ml-slow SLOW_TESTS="slow and not gpu and not local_model"

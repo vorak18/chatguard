@@ -131,6 +131,16 @@ def recall_at_fpr_vs_normal(
     return recall_at_fpr(column[y_true[:, label]], column[normal], target_fpr)
 
 
+def recall_at_fpr_vs_all(y_true: BoolArray, scores: FloatArray, label: int, target_fpr: float) -> RecallAtFpr:
+    """Recall@FPR for one label column with every row lacking that label as a negative.
+
+    Unlike recall_at_fpr_vs_normal, messages toxic for another label count as false positives, so
+    this also measures how well the labels separate from each other.
+    """
+    column = scores[:, label]
+    return recall_at_fpr(column[y_true[:, label]], column[~y_true[:, label]], target_fpr)
+
+
 def binary_log_loss(y_true: BoolArray, probs: FloatArray) -> float:
     p = np.clip(np.asarray(probs, dtype=np.float64), LOG_LOSS_EPS, 1 - LOG_LOSS_EPS)
     y = np.asarray(y_true, dtype=bool)

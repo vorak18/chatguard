@@ -33,6 +33,7 @@ make doctor         # проверка тулчейна: go, gcc (для -race),
 make proto          # buf generate -> gen/go, gen/python
 make test-go        # go test -race -count=1 ./...
 make test-ml        # uv run pytest -q -m "not slow and not gpu"
+make test-ml-slow   # обучающие smoke-тесты (slow); test_onnx_parity требует var/models
 make test           # оба набора
 make lint           # gofmt -l, go vet, golangci-lint, ruff, mypy --strict ml benchmarks
 make fuzz           # go test -fuzz для deobfuscator и profanity, по 60s

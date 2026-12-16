@@ -10,8 +10,9 @@ FUZZ_TARGETS := FuzzNormalizeIdempotent:./internal/deobfuscator FuzzFind:./inter
 FUZZ_TIME ?= 60s
 EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
 DEOBF_BIN := var/bin/deobf$(EXE)
+SLOW_TESTS ?= slow and not gpu
 
-.PHONY: setup doctor proto test-go test-ml test lint fuzz perf data train-baseline
+.PHONY: setup doctor proto test-go test-ml test-ml-slow test lint fuzz perf data train-baseline train-bert calibrate serve-ml
 
 setup:
 	uv sync
@@ -49,6 +50,10 @@ test-go:
 test-ml:
 	uv run pytest -q -m "not slow and not gpu"
 
+# Training smoke tests. local_model ones need var/; CI deselects them through SLOW_TESTS.
+test-ml-slow:
+	uv run pytest -q -m "$(SLOW_TESTS)"
+
 test: test-go test-ml
 
 lint:
@@ -72,8 +77,22 @@ data:
 
 # Training sees train and val only; the second step is the one place the test split is read.
 train-baseline:
-	uv run python -m ml.train.baseline
+	uv run python -m ml.train.baseline --c-grid 4 8 16
 	uv run python -m ml.eval.baseline_report
+
+# Export refuses a graph that differs from torch; the report is the one step that reads test.
+train-bert:
+	uv run python -m ml.train.bert
+	uv run python -m ml.train.export_onnx
+	uv run python -m ml.eval.baseline_report --models-dir var/models/rubert-tiny2 --report ml/reports/rubert_tiny2.json
+
+# Thresholds come from val only; the Go test re-checks the policy invariants on the rewritten file.
+calibrate:
+	uv run python -m ml.eval.calibrate
+	go test -count=1 -run '^TestRepoConfig$$' ./internal/policy
+
+serve-ml:
+	uv run python -m ml.server
 
 # Without -race: the budgets are for production builds.
 perf:
