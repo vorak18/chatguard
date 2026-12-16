@@ -53,7 +53,9 @@ func splitLines(list string) []string {
 
 // Find returns the obscene tokens of text in order of appearance, or nil.
 // text must already be normalized: lowercase, homoglyphs mapped, letters
-// joined and repeats collapsed. A token is a maximal run of letters.
+// joined and repeats collapsed. A token is a maximal run of letters, or a
+// run of letters with mask characters between them ("с*ка") when the whole
+// run reads as an obscene word; see the package documentation on masks.
 //
 // A token is obscene when it starts with a root after at most two prefixes
 // are dropped, and it does not start with an exception. Hard signs are
@@ -64,19 +66,43 @@ func splitLines(list string) []string {
 // clean.
 func (d *Detector) Find(text string) []string {
 	var found []string
-	for token := range strings.FieldsFuncSeq(text, func(r rune) bool { return !unicode.IsLetter(r) }) {
-		if d.isObscene(token) {
-			found = append(found, token)
+	for run := range strings.FieldsFuncSeq(text, func(r rune) bool { return !unicode.IsLetter(r) && !isMask(r) }) {
+		// A mask stands between letters; at the edge it is markdown, an RP
+		// action or a footnote.
+		run = strings.TrimFunc(run, isMask)
+		if !strings.ContainsFunc(run, isMask) {
+			if d.isObscene(run) {
+				found = append(found, run)
+			}
+			continue
+		}
+		if d.isMaskedObscene(run) {
+			found = append(found, run)
+			continue
+		}
+		// "*" also separates words ("привет*ебать"), so reading it as a mask
+		// must not hide a word that stands on its own.
+		for part := range strings.FieldsFuncSeq(run, isMask) {
+			if d.isObscene(part) {
+				found = append(found, part)
+			}
 		}
 	}
 	return found
 }
 
-func (d *Detector) isObscene(token string) bool {
+func (d *Detector) isException(token string) bool {
 	for _, exception := range d.exceptions {
 		if strings.HasPrefix(token, exception) {
-			return false
+			return true
 		}
+	}
+	return false
+}
+
+func (d *Detector) isObscene(token string) bool {
+	if d.isException(token) {
+		return false
 	}
 	if d.startsWithRoot(strings.ReplaceAll(token, "ъ", ""), maxPrefixes) {
 		return true
