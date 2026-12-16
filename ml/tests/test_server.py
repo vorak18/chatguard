@@ -1,9 +1,13 @@
 """The gRPC server in-process, with a deterministic scorer in place of a model."""
 
 import asyncio
+import os
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Awaitable, Callable, Sequence
+from pathlib import Path
 from typing import Any
 
 import grpc
@@ -17,6 +21,7 @@ from ml.server.app import ModelServer
 from ml.server.backends import LoadedModel
 from ml.server.service import ServiceConfig
 
+ROOT = Path(__file__).resolve().parents[2]
 SERVICE_NAME = "chatguard.v1.ToxicityClassifier"
 HOLD = "hold"
 Stub = Any  # grpcio-tools generates no typed async stub
@@ -335,3 +340,17 @@ def test_scorer_failure_is_an_error_and_the_server_keeps_serving() -> None:
         assert len((await stub.ClassifyBatch(request("работает"))).predictions) == 1
 
     run_server(body, Failing(), ServiceConfig(workers=1, queue_size=0))
+
+
+def test_server_module_starts_outside_pytest() -> None:
+    # pytest puts gen/python on sys.path; `python -m ml.server` has to find the stubs by itself.
+    env = {name: value for name, value in os.environ.items() if name != "PYTHONPATH"}
+    done = subprocess.run(
+        [sys.executable, "-m", "ml.server", "--help"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        timeout=120,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr.decode("utf-8", errors="replace")
