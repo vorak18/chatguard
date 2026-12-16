@@ -1,11 +1,14 @@
 """Calibration on scores whose answer is known by construction."""
 
+import json
+import re
 import shutil
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pyarrow.parquet as pq
 import pytest
 from ruamel.yaml import YAML
 
@@ -14,8 +17,13 @@ from ml.eval.calibrate import CalibrationError, calibrate, lowest_threshold
 from ml.eval.metrics import FloatArray
 from ml.server.backends import LoadedModel
 from ml.tests.synthetic import SMALL_DATASET, synthetic_lines, write_raw
+from ml.train.baseline import LABELS, label_matrix
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# Large enough for the dozen NORMAL rows of the synthetic val split to carry a budget.
+TARGETS = {"rp_command": 0.3, "ooc": 0.25, "ic": 0.25, "escalation": 0.25}
+OBSCENITY, INSULT, THREAT = (LABELS.index(name) for name in ("obscenity", "insult", "threat"))
 
 
 def float32_above(value: float) -> float:
@@ -52,8 +60,39 @@ def test_threshold_outside_the_open_unit_interval_is_an_error(negatives: FloatAr
         lowest_threshold(negatives, fpr)
 
 
+def set_targets(policy: Path, targets: dict[str, float]) -> None:
+    text = policy.read_text(encoding="utf-8")
+    for name, value in targets.items():
+        text, count = re.subn(rf"({name}: \{{ fpr: )[0-9.]+", rf"\g<1>{value}", text)
+        assert count == 1, name
+    policy.write_text(text, encoding="utf-8", newline="\n")
+
+
+def scores_by_text(texts: Sequence[str], y: np.ndarray) -> dict[str, list[float]]:
+    """NORMAL rows below insult-only rows, those below every other toxic row.
+
+    Each label ranks the NORMAL rows with its own cyclic shift, so different labels have their
+    highest scores on different messages.
+    """
+    normal = ~y.any(axis=1)
+    insult_only = y[:, INSULT] & ~y[:, THREAT] & ~y[:, OBSCENITY]
+    n = int(normal.sum())
+    table: dict[str, list[float]] = {}
+    normal_rank = insult_rank = 0
+    for text, is_normal, is_insult_only in zip(texts, normal, insult_only, strict=True):
+        if is_normal:
+            table[text] = [0.05 + 0.4 * ((normal_rank + j * n // 3) % n) / n for j in range(len(LABELS))]
+            normal_rank += 1
+        elif is_insult_only:
+            table[text] = [0.6 + 0.01 * insult_rank] * len(LABELS)
+            insult_rank += 1
+        else:
+            table[text] = [0.9] * len(LABELS)
+    return table
+
+
 class Prepared:
-    """Synthetic splits plus a scorer that ranks NORMAL val texts 0..n-1 into (0, 0.9)."""
+    """Synthetic splits and a scorer that looks each text up in a table built from its labels."""
 
     def __init__(self, tmp_path: Path, deobf_binary: Path) -> None:
         raw = write_raw(tmp_path / "raw.txt", synthetic_lines(SMALL_DATASET))
@@ -63,12 +102,32 @@ class Prepared:
         self.val_sha256: str = manifest["splits"]["val"]["sha256"]
         self.policy = tmp_path / "policy.yaml"
         shutil.copyfile(ROOT / "configs" / "policy.yaml", self.policy)
+        set_targets(self.policy, TARGETS)
+        self.report = tmp_path / "calibration.json"
+        self.table: dict[str, list[float]] = {}
+        for split in ("val", "test"):
+            self.table.update(scores_by_text(*self.rows(split)))
         self.seen: list[str] = []
+
+    def rows(self, split: str) -> tuple[list[str], np.ndarray]:
+        table = pq.read_table(self.processed / f"{split}.parquet")
+        return table.column("text_norm").to_pylist(), label_matrix(table)
+
+    def scores(self, split: str) -> tuple[np.ndarray, np.ndarray]:
+        texts, y = self.rows(split)
+        return np.array([self.table[text] for text in texts], dtype=np.float32), y
+
+    def fired_share(self, split: str, thresholds: dict[str, float], rows: np.ndarray) -> float:
+        """Share of `rows` on which any label of the channel reaches its threshold."""
+        scores, _ = self.scores(split)
+        fired = np.zeros(len(scores), dtype=bool)
+        for label, value in thresholds.items():
+            fired |= scores[:, LABELS.index(label)] >= np.float32(value)
+        return float(fired[rows].mean())
 
     def score(self, texts: Sequence[str]) -> FloatArray:
         self.seen.extend(texts)
-        column = np.arange(len(texts), dtype=np.float64) / len(texts) * 0.9 + 0.05
-        return np.column_stack([column, column, column])
+        return np.array([self.table[text] for text in texts], dtype=np.float64)
 
     def load(self, _: Path) -> LoadedModel:
         return LoadedModel(
@@ -86,8 +145,42 @@ class Prepared:
             processed_dir=self.processed,
             data_manifest_path=self.manifest_path,
             policy_path=self.policy,
+            report_path=self.report,
             load=self.load,
         )
+
+
+def test_the_channel_fires_within_target_when_labels_hit_different_negatives(
+    tmp_path: Path, deobf_binary: Path
+) -> None:
+    prepared = Prepared(tmp_path, deobf_binary)
+    scores, y = prepared.scores("val")
+    normal = ~y.any(axis=1)
+    per_label = {
+        label: lowest_threshold(scores[normal, LABELS.index(label)].astype(np.float64), TARGETS["ooc"])
+        for label in LABELS
+    }
+    assert prepared.fired_share("val", per_label, normal) > TARGETS["ooc"]
+
+    thresholds = prepared.calibrate()
+
+    # Twelve NORMAL rows: three may fire, and one per label already uses all three.
+    assert prepared.fired_share("val", thresholds["ooc"], normal) == 0.25
+    assert prepared.fired_share("val", thresholds["escalation"], normal) == 0.25
+    assert prepared.fired_share("val", thresholds["rp_command"], normal) <= TARGETS["rp_command"]
+
+
+def test_insult_only_rows_are_negatives_of_ic(tmp_path: Path, deobf_binary: Path) -> None:
+    prepared = Prepared(tmp_path, deobf_binary)
+    _, y = prepared.scores("val")
+    normal = ~y.any(axis=1)
+    insult_only = y[:, INSULT] & ~y[:, THREAT] & ~y[:, OBSCENITY]
+    assert insult_only.sum() == 4
+
+    thresholds = prepared.calibrate()
+
+    assert set(thresholds["ic"]) == {"obscenity", "threat"}
+    assert prepared.fired_share("val", thresholds["ic"], normal | insult_only) <= TARGETS["ic"]
 
 
 def read_yaml(path: Path) -> Any:
@@ -108,7 +201,7 @@ def test_calibrate_writes_thresholds_and_keeps_comments(tmp_path: Path, deobf_bi
     for comment in comments:
         assert comment in after_text
     # Lines calibration has no business with stay byte for byte, spaces inside braces included.
-    assert "rp_command: { fpr: 0.05 }" in after_text
+    assert "rp_command: { fpr: 0.3 }" in after_text
     assert "thresholds: { obscenity: " in after_text
 
     assert after["calibration"]["source"] == f"val:{prepared.val_sha256}"
@@ -126,29 +219,70 @@ def test_calibrate_writes_thresholds_and_keeps_comments(tmp_path: Path, deobf_bi
     for name, section in sections.items():
         assert section["thresholds"] == thresholds[name]
 
-    # The scorer is called once, with the NORMAL rows of val and nothing else.
-    n = len(prepared.seen)
-    assert n > 0
-    scores = prepared.score(prepared.seen[:n])
-    for name, values in thresholds.items():
-        target = before["calibration"]["targets"][name]["fpr"]
-        for value in values.values():
-            assert np.mean(scores[:, 0].astype(np.float32) >= np.float32(value)) <= target
-
     for key in ("limits", "window", "unknown_command_channel", "version"):
         assert after[key] == before[key]
     assert after["channels"]["rp_command"]["prefixes"] == before["channels"]["rp_command"]["prefixes"]
 
 
+def test_the_report_measures_every_channel_on_val_and_test(tmp_path: Path, deobf_binary: Path) -> None:
+    prepared = Prepared(tmp_path, deobf_binary)
+
+    thresholds = prepared.calibrate()
+
+    report = json.loads(prepared.report.read_text(encoding="utf-8"))
+    assert report["model_id"] == "rubert_tiny2-fixture"
+    assert report["thresholds_source"] == "val"
+    assert report["data"]["val_sha256"] == prepared.val_sha256
+    assert set(report["channels"]) == {"rp_command", "ooc", "ic", "escalation"}
+    # One of the sixteen rows of ic may not fire without a second label following it.
+    assert report["channels"]["ic"]["f"] == 4 / 16
+    assert report["channels"]["ooc"]["f"] == 1 / 12
+    for name, channel in report["channels"].items():
+        assert channel["target"] == TARGETS[name]
+        assert channel["thresholds"] == thresholds[name]
+        for split in ("val", "test"):
+            _, y = prepared.scores(split)
+            normal = ~y.any(axis=1)
+            insult_only = y[:, INSULT] & ~y[:, THREAT] & ~y[:, OBSCENITY]
+            subsets = {
+                "negatives": normal | insult_only if name == "ic" else normal,
+                "normal": normal,
+                "insult_only": insult_only,
+                "toxic": y.any(axis=1),
+                "threat_or_obscenity": y[:, THREAT] | y[:, OBSCENITY],
+            }
+            assert set(channel[split]) == set(subsets)
+            for subset, rows in subsets.items():
+                expected = prepared.fired_share(split, thresholds[name], rows)
+                assert channel[split][subset] == {"share": expected, "n": int(rows.sum())}, (
+                    name,
+                    split,
+                    subset,
+                )
+
+
+def test_test_scores_do_not_move_the_thresholds(tmp_path: Path, deobf_binary: Path) -> None:
+    prepared = Prepared(tmp_path, deobf_binary)
+    first = prepared.calibrate()
+    first_report = json.loads(prepared.report.read_text(encoding="utf-8"))
+    test_texts, _ = prepared.rows("test")
+    for text in test_texts:
+        prepared.table[text] = [0.999] * len(LABELS)
+
+    second = prepared.calibrate()
+
+    second_report = json.loads(prepared.report.read_text(encoding="utf-8"))
+    assert second == first
+    assert second_report["channels"]["ooc"]["test"]["normal"]["share"] == 1.0
+    assert first_report["channels"]["ooc"]["test"]["normal"]["share"] < 1.0
+
+
 def test_calibrate_refuses_rp_command_laxer_than_ooc(tmp_path: Path, deobf_binary: Path) -> None:
     prepared = Prepared(tmp_path, deobf_binary)
-    text = prepared.policy.read_text(encoding="utf-8")
-    swapped = text.replace("rp_command: { fpr: 0.05 }", "rp_command: { fpr: 0.001 }").replace(
-        "ooc: { fpr: 0.01 }", "ooc: { fpr: 0.5 }"
-    )
-    assert swapped != text
-    prepared.policy.write_text(swapped, encoding="utf-8", newline="\n")
+    set_targets(prepared.policy, {"rp_command": 0.1, "ooc": 0.5})
+    swapped = prepared.policy.read_text(encoding="utf-8")
 
     with pytest.raises(CalibrationError, match="rp_command"):
         prepared.calibrate()
     assert prepared.policy.read_text(encoding="utf-8") == swapped
+    assert not prepared.report.exists()
