@@ -23,18 +23,39 @@ import (
 	"github.com/vorak18/chatguard/internal/window"
 )
 
-// Batching against ml.server defaults: 64 items per batch, one worker and
-// eight queued batches. MaxInFlight stays below 1+8 so the client sheds load
-// before the server answers RESOURCE_EXHAUSTED. CallTimeout bounds how long a
-// chat line waits for the model before the channel fallback applies.
-func mlConfig(addr string) mlclient.Config {
+// Batching defaults for ml.server with one worker on the development machine
+// (Xeon E5-2670 v2, ONNX on CPU). There a batch of 8 takes 17.9 ms and a batch
+// of 32 takes 122 ms, so batches of 8 score 8 / 17.9 ms = 447 texts/s against
+// 262 texts/s for 32.
+//
+// A call at the back of a full queue waits for the mlMaxInFlight batches
+// already sent (4 * 8 = 32 texts) and the queue ahead of it:
+// (64 + 32) / 447 texts/s = 215 ms. That is under half of the 500 ms
+// CallTimeout, so even the last queued call reaches the server with more than
+// half of its budget, and its DEADLINE_EXCEEDED still counts for the breaker.
+// The former queue of 512 took (512 + 32) / 447 = 1.2 s to drain.
+//
+// CallTimeout bounds how long a chat line waits for the model before the
+// channel fallback applies.
+const (
+	defaultMLMaxBatch    = 8
+	defaultMLMaxWait     = 5 * time.Millisecond
+	defaultMLQueue       = 64
+	defaultMLCallTimeout = 500 * time.Millisecond
+)
+
+// mlMaxInFlight stays below ml.server's one worker plus eight queued batches,
+// so the client sheds load before the server answers RESOURCE_EXHAUSTED.
+const mlMaxInFlight = 4
+
+func mlConfig(opts options) mlclient.Config {
 	return mlclient.Config{
-		Addr:        addr,
-		MaxBatch:    32,
-		MaxWait:     5 * time.Millisecond,
-		QueueSize:   512,
-		MaxInFlight: 4,
-		CallTimeout: 500 * time.Millisecond,
+		Addr:        opts.mlAddr,
+		MaxBatch:    opts.mlMaxBatch,
+		MaxWait:     opts.mlMaxWait,
+		QueueSize:   opts.mlQueue,
+		MaxInFlight: mlMaxInFlight,
+		CallTimeout: opts.mlCallTimeout,
 		Breaker:     mlclient.BreakerConfig{Failures: 5, Cooldown: 5 * time.Second},
 	}
 }
@@ -142,7 +163,7 @@ func dialModel(ctx context.Context, opts options, log *slog.Logger) (*mlclient.C
 	ctx, cancel := context.WithTimeout(ctx, opts.mlWait)
 	defer cancel()
 	for {
-		client, err := mlclient.Dial(ctx, mlConfig(opts.mlAddr), deobfuscator.Version)
+		client, err := mlclient.Dial(ctx, mlConfig(opts), deobfuscator.Version)
 		if err == nil {
 			log.Info("model connected", "model_id", client.ModelID(), "normalizer", deobfuscator.Version)
 			return client, nil
