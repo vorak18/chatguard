@@ -29,8 +29,6 @@ class ModelServer:
     async def start(self) -> int:
         """Starts listening and returns the bound port."""
         port: int = self._server.add_insecure_port(self._address)
-        if port == 0:
-            raise OSError(f"cannot listen on {self._address}")
         await self._set_health(health_pb2.HealthCheckResponse.NOT_SERVING)
         await self._server.start()
         return port

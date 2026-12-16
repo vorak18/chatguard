@@ -13,6 +13,8 @@ from ml.server.service import ServiceConfig
 
 log = logging.getLogger("ml.server")
 
+# Below the dynamic range: Windows reserves blocks of it for Hyper-V, 50051 included.
+DEFAULT_LISTEN = "127.0.0.1:15051"
 SHUTDOWN_GRACE_SECONDS = 5.0
 
 
@@ -38,7 +40,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m ml.server", description=__doc__)
     parser.add_argument("--model-dir", type=Path, help="ML_MODEL_DIR; default: newest rubert-tiny2 run")
     parser.add_argument("--backend", choices=("onnx", "torch", "tfidf"), help="ML_BACKEND; default: manifest")
-    parser.add_argument("--listen", default=env("ML_LISTEN_ADDR") or "127.0.0.1:50051")
+    parser.add_argument("--listen", default=env("ML_LISTEN_ADDR") or DEFAULT_LISTEN)
     parser.add_argument("--workers", type=int, default=defaults.workers)
     parser.add_argument("--queue-size", type=int, default=defaults.queue_size)
     parser.add_argument("--max-batch-size", type=int, default=defaults.max_batch_size)
