@@ -486,6 +486,34 @@ func TestBatchDeadlineIsEarliestCallerDeadline(t *testing.T) {
 	})
 }
 
+func TestCallerLeavingAfterSendKeepsTheBatch(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := slowServer(100 * time.Millisecond)
+		c := dial(t, s, nil)
+
+		leaving, leave := context.WithCancel(t.Context())
+		defer leave()
+		gone := classifyAsync(leaving, c, "leaving")
+		synctest.Wait()
+		staying := classifyAsync(t.Context(), c, "staying")
+		for len(s.seen()) == 0 {
+			synctest.Wait()
+			time.Sleep(time.Millisecond)
+		}
+		leave()
+
+		if o := <-gone; !errors.Is(o.err, context.Canceled) {
+			t.Errorf("leaving call: error %v, want context.Canceled", o.err)
+		}
+		if o := <-staying; o.err != nil {
+			t.Errorf("staying call: %v: the first caller leaving cancelled the RPC", o.err)
+		}
+		if b := s.seen(); len(b) != 1 || len(b[0].texts) != 2 {
+			t.Errorf("RPCs %+v, want one batch with both calls", b)
+		}
+	})
+}
+
 func TestCallTimeoutCountsFromQueueing(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		const callTimeout, maxWait = 300 * time.Millisecond, 20 * time.Millisecond
