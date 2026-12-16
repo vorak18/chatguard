@@ -7,6 +7,7 @@ one whose false positive rate on NORMAL val messages stays within calibration.ta
 import argparse
 import io
 import logging
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,10 @@ from ml.train.baseline import LABELS, label_matrix
 log = logging.getLogger(__name__)
 
 DEFAULT_POLICY = Path("configs/policy.yaml")
+
+
+# ruamel writes flow mappings as {a: 1}; the policy file spells them { a: 1 }.
+FLOW_MAPPING = re.compile(r"\{\s*([^{}#\n]+?)\s*\}")
 
 
 class CalibrationError(ValueError):
@@ -127,7 +132,8 @@ def calibrate(
 
     buffer = io.StringIO()
     yaml.dump(policy, buffer)
-    policy_path.write_text(buffer.getvalue(), encoding="utf-8", newline="\n")
+    text = FLOW_MAPPING.sub(r"{ \1 }", buffer.getvalue())
+    policy_path.write_text(text, encoding="utf-8", newline="\n")
     return thresholds
 
 

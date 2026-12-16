@@ -107,6 +107,9 @@ def test_calibrate_writes_thresholds_and_keeps_comments(tmp_path: Path, deobf_bi
     assert comments
     for comment in comments:
         assert comment in after_text
+    # Lines calibration has no business with stay byte for byte, spaces inside braces included.
+    assert "rp_command: { fpr: 0.05 }" in after_text
+    assert "thresholds: { obscenity: " in after_text
 
     assert after["calibration"]["source"] == f"val:{prepared.val_sha256}"
     assert after["calibration"]["val_split_sha256"] == prepared.val_sha256
