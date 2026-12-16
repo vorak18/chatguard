@@ -56,7 +56,8 @@ func newestBaseline(t *testing.T) string {
 
 func freeAddr(t *testing.T) string {
 	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0")
+	var lc net.ListenConfig
+	l, err := lc.Listen(t.Context(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,10 +74,13 @@ func startModelServer(t *testing.T) string {
 	t.Helper()
 	addr := freeAddr(t)
 	ctx, cancel := context.WithCancel(context.Background())
-	cmd := exec.CommandContext(ctx, "uv", "run", "python", "-m", "ml.server",
+	cmd := exec.CommandContext(ctx, "uv", "run", "python", "-m", "ml.server", // #nosec G204 -- fixed program; the model dir and address come from this test
 		"--model-dir", newestBaseline(t), "--backend", "tfidf", "--listen", addr)
 	cmd.Dir = repoRoot
-	var logs bytes.Buffer
+	killTree(cmd)
+	// Backstop: a descendant that survives the kill must not hang Wait.
+	cmd.WaitDelay = 10 * time.Second
+	var logs lockedBuffer
 	cmd.Stdout, cmd.Stderr = &logs, &logs
 	if err := cmd.Start(); err != nil {
 		cancel()
@@ -230,7 +234,11 @@ func TestIntegrationModerateThroughHTTP(t *testing.T) {
 		t.Logf("%-32q %s", texts[i], r.body)
 	}
 
-	resp, err := srv.Client().Get(srv.URL + "/readyz")
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, srv.URL+"/readyz", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := srv.Client().Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -258,4 +266,23 @@ func compileResponseSchema(t *testing.T) *jsonschema.Schema {
 		t.Fatal(err)
 	}
 	return s
+}
+
+// lockedBuffer collects the server output, written by exec's copy goroutine
+// while the test may read it.
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
 }
