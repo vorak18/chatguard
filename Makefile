@@ -10,8 +10,9 @@ FUZZ_TARGETS := FuzzNormalizeIdempotent:./internal/deobfuscator FuzzFind:./inter
 FUZZ_TIME ?= 60s
 EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
 DEOBF_BIN := var/bin/deobf$(EXE)
+SLOW_TESTS ?= slow and not gpu
 
-.PHONY: setup doctor proto test-go test-ml test lint fuzz perf data train-baseline train-bert calibrate serve-ml
+.PHONY: setup doctor proto test-go test-ml test-ml-slow test lint fuzz perf data train-baseline train-bert calibrate serve-ml
 
 setup:
 	uv sync
@@ -48,6 +49,10 @@ test-go:
 
 test-ml:
 	uv run pytest -q -m "not slow and not gpu"
+
+# Training smoke tests. local_model ones need var/; CI deselects them through SLOW_TESTS.
+test-ml-slow:
+	uv run pytest -q -m "$(SLOW_TESTS)"
 
 test: test-go test-ml
 
