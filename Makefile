@@ -72,7 +72,7 @@ data:
 
 # Training sees train and val only; the second step is the one place the test split is read.
 train-baseline:
-	uv run python -m ml.train.baseline
+	uv run python -m ml.train.baseline --c-grid 4 8 16
 	uv run python -m ml.eval.baseline_report
 
 # Export refuses a graph that differs from torch; the report is the one step that reads test.
