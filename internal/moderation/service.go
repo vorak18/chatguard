@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"google.golang.org/grpc/codes"
@@ -101,7 +103,7 @@ func (s *Service) Moderate(ctx context.Context, m Message) (Verdict, error) {
 	normalized := s.normalizer.Normalize(body).Text
 	profane := s.profanity.Find(normalized)
 
-	pred, mlErr := s.classifier.Classify(ctx, normalized)
+	pred, mlErr := s.classify(ctx, normalized)
 	if err := ctx.Err(); err != nil {
 		return Verdict{}, fmt.Errorf("moderate message %q: %w", m.MessageID, err)
 	}
@@ -140,6 +142,59 @@ func (s *Service) Moderate(ctx context.Context, m Message) (Verdict, error) {
 	s.decisions.WithLabelValues(append(labels, strconv.FormatBool(decision.AdminAlert))...).Inc()
 	s.duration.WithLabelValues(labels...).Observe(s.now().Sub(start).Seconds())
 	return v, nil
+}
+
+// classify scores text with the model. NFKC can make a message many times
+// longer than it was typed (one U+FDFA becomes 18 letters), so a text the
+// model refuses as too long is scored in two halves and each label takes the
+// higher score: a refusal would let the message through degraded.
+func (s *Service) classify(ctx context.Context, text string) (mlclient.Prediction, error) {
+	pred, err := s.classifier.Classify(ctx, text)
+	if !errors.Is(err, mlclient.ErrTextTooLong) {
+		return pred, err
+	}
+	left, right := splitNearMiddle(text)
+	if left == "" || right == "" {
+		return pred, err
+	}
+	var (
+		wg    sync.WaitGroup
+		preds [2]mlclient.Prediction
+		errs  [2]error
+	)
+	for i, part := range [2]string{left, right} {
+		wg.Go(func() { preds[i], errs[i] = s.classify(ctx, part) })
+	}
+	wg.Wait()
+	if err := errors.Join(errs[0], errs[1]); err != nil {
+		return mlclient.Prediction{}, err
+	}
+	return mlclient.Prediction{
+		Obscenity: max(preds[0].Obscenity, preds[1].Obscenity),
+		Insult:    max(preds[0].Insult, preds[1].Insult),
+		Threat:    max(preds[0].Threat, preds[1].Threat),
+	}, nil
+}
+
+// splitNearMiddle cuts text at the inner space closest to its middle, or at
+// the rune boundary at or before the middle when there is none. A part is
+// empty only when text is a single rune.
+func splitNearMiddle(text string) (string, string) {
+	mid := len(text) / 2
+	dist := func(i int) int { return max(i-mid, mid-i) }
+	cut := 0
+	for i := 1; i < len(text)-1; i++ {
+		if text[i] == ' ' && (cut == 0 || dist(i) < dist(cut)) {
+			cut = i
+		}
+	}
+	if cut > 0 {
+		return text[:cut], text[cut+1:]
+	}
+	for mid > 0 && !utf8.RuneStart(text[mid]) {
+		mid--
+	}
+	return text[:mid], text[mid:]
 }
 
 // degradedCause names why a decision went without the model. A nil error
