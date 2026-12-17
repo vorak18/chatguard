@@ -105,7 +105,7 @@ curl -s localhost:8080/v1/moderate -H 'Content-Type: application/json' \
 
 ### Модели на test
 
-Test-сплит OK.ru, 24 823 сообщений. Пороги для macro-F1 выбраны на val. В скобках 95% бутстрап-интервал (1000 ресемплов, seed 1337).
+Test-сплит OK.ru, сообщений: 24 823. Пороги для macro-F1 выбраны на val. В скобках 95% бутстрап-интервал (1000 ресемплов, seed 1337).
 
 | Модель | PR-AUC OBSCENITY | PR-AUC INSULT | PR-AUC THREAT | PR-AUC macro | macro-F1 |
 | :-- | --: | --: | --: | --: | --: |

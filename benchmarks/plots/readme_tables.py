@@ -129,7 +129,7 @@ def _model_tables(report: Report, baseline: Report, rubert: Report, sources: Sou
     labels = [label.upper() for label in LABELS]
     return "\n\n".join(
         [
-            f"Test-сплит OK.ru, {_count(n_test)} сообщений. Пороги для macro-F1 выбраны на val. "
+            f"Test-сплит OK.ru, сообщений: {_count(n_test)}. Пороги для macro-F1 выбраны на val. "
             "В скобках 95% бутстрап-интервал (1000 ресемплов, seed 1337).",
             _table(
                 ["Модель", *(f"PR-AUC {label}" for label in labels), "PR-AUC macro", "macro-F1"],
