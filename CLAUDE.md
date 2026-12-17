@@ -23,7 +23,7 @@
 | `ml/eval` | метрики, калибровка порогов на val, adversarial-оценка | правку модели |
 | `benchmarks/` | генератор искажений, отчёты, графики | правку модулей |
 
-Пакеты `internal/*` не импортируют друг друга. Исключение — `internal/moderation`, он импортирует все.
+Пакеты `internal/*` не импортируют друг друга. Исключения: `internal/moderation` импортирует остальные; `internal/httpapi` импортирует только `internal/moderation` (типы `Message`, `Verdict`, `ChannelByName` и границу `Moderator`).
 
 ## Команды
 
