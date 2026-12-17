@@ -61,7 +61,9 @@ type Config struct {
 	// it is queued: the wait in the queue, the wait for a free batch slot and
 	// the RPC all fit in it. A caller's earlier deadline wins. A call whose
 	// budget ends before its batch is sent is dropped from the batch, and the
-	// RPC gets the earliest deadline of the calls still in it.
+	// RPC gets the latest deadline of the calls still in it: a call about to
+	// expire does not cut the RPC short for the others, and Classify still
+	// returns each caller at its own deadline.
 	CallTimeout time.Duration
 	Breaker     BreakerConfig
 	// DialOptions are appended after the insecure transport credentials, so
@@ -112,7 +114,7 @@ type Client struct {
 
 type call struct {
 	// ctx carries the call's budget: the batcher drops calls whose ctx has
-	// ended and gives the RPC the earliest deadline of a batch.
+	// ended and gives the RPC the latest deadline of a batch.
 	ctx    context.Context
 	text   string
 	probe  bool
@@ -373,7 +375,7 @@ func (c *Client) send(batch []*call) {
 	// Not derived from any caller: one caller leaving must not cancel the
 	// RPC for the others. Every call has a deadline, so Close waits at most
 	// CallTimeout for it.
-	deadline := earliestDeadline(live)
+	deadline := latestDeadline(live)
 	budget := time.Until(deadline)
 	ctx, cancel := context.WithDeadline(context.Background(), deadline)
 	defer cancel()
@@ -433,13 +435,13 @@ func (c *Client) live(cl *call) bool {
 	return false
 }
 
-// earliestDeadline expects calls made by Classify, which always carry one.
-func earliestDeadline(calls []*call) time.Time {
-	earliest, _ := calls[0].ctx.Deadline()
+// latestDeadline expects calls made by Classify, which always carry one.
+func latestDeadline(calls []*call) time.Time {
+	latest, _ := calls[0].ctx.Deadline()
 	for _, cl := range calls[1:] {
-		if d, _ := cl.ctx.Deadline(); d.Before(earliest) {
-			earliest = d
+		if d, _ := cl.ctx.Deadline(); d.After(latest) {
+			latest = d
 		}
 	}
-	return earliest
+	return latest
 }

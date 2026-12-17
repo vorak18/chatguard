@@ -457,7 +457,7 @@ func TestQueueOverflowFailsFast(t *testing.T) {
 	}
 }
 
-func TestBatchDeadlineIsEarliestCallerDeadline(t *testing.T) {
+func TestBatchDeadlineIsLatestCallerDeadline(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := newFakeServer()
 		c := dial(t, s, func(cfg *mlclient.Config) { cfg.CallTimeout = 5 * time.Second })
@@ -480,8 +480,65 @@ func TestBatchDeadlineIsEarliestCallerDeadline(t *testing.T) {
 			t.Fatalf("%d RPCs, want 1", len(batches))
 		}
 		got := batches[0].deadline.Sub(start)
-		if got < 199*time.Millisecond || got > 200*time.Millisecond {
-			t.Errorf("RPC deadline %v after start, want the earliest caller deadline 200ms", got)
+		if got < 999*time.Millisecond || got > time.Second {
+			t.Errorf("RPC deadline %v after start, want the latest caller deadline 1s", got)
+		}
+	})
+}
+
+// A call near the end of its budget must not shorten the RPC for the calls
+// batched with it: each caller is held to its own budget by Classify.
+func TestExpiringCallDoesNotFailItsBatch(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const serverDelay, shortBudget = 100 * time.Millisecond, 50 * time.Millisecond
+		s := slowServer(serverDelay)
+		c := dial(t, s, func(cfg *mlclient.Config) { cfg.CallTimeout = time.Second })
+
+		short, cancel := context.WithTimeout(t.Context(), shortBudget)
+		defer cancel()
+		expiring := classifyAsync(short, c, "expiring")
+		fresh := classifyAsync(t.Context(), c, "fresh")
+
+		o := <-fresh
+		if o.err != nil {
+			t.Fatalf("fresh call: %v, want a prediction: the expiring call cut the RPC short", o.err)
+		}
+		if want := float32(len("fresh")) / 100; o.pred.Insult != want {
+			t.Errorf("fresh call: insult %v, want %v", o.pred.Insult, want)
+		}
+		if o := <-expiring; !isDeadline(o.err) || o.elapsed > shortBudget {
+			t.Errorf("expiring call: error %v after %v, want deadline exceeded within %v", o.err, o.elapsed, shortBudget)
+		}
+		if n := len(s.seen()); n != 1 {
+			t.Errorf("%d RPCs, want both calls in one batch", n)
+		}
+	})
+}
+
+func TestCallerLeavingAfterSendKeepsTheBatch(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := slowServer(100 * time.Millisecond)
+		c := dial(t, s, nil)
+
+		leaving, leave := context.WithCancel(t.Context())
+		defer leave()
+		gone := classifyAsync(leaving, c, "leaving")
+		synctest.Wait()
+		staying := classifyAsync(t.Context(), c, "staying")
+		for len(s.seen()) == 0 {
+			synctest.Wait()
+			time.Sleep(time.Millisecond)
+		}
+		leave()
+
+		if o := <-gone; !errors.Is(o.err, context.Canceled) {
+			t.Errorf("leaving call: error %v, want context.Canceled", o.err)
+		}
+		if o := <-staying; o.err != nil {
+			t.Errorf("staying call: %v: the first caller leaving cancelled the RPC", o.err)
+		}
+		if b := s.seen(); len(b) != 1 || len(b[0].texts) != 2 {
+			t.Errorf("RPCs %+v, want one batch with both calls", b)
 		}
 	})
 }
