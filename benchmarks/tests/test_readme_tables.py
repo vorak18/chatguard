@@ -140,7 +140,7 @@ def test_block_has_all_tables_and_sources(inputs: Any) -> None:
     assert "114.2" in block and "187.8" in block
     assert "| rubert-tiny2 | 29 194 707 | 114.2 | 187.8 | 10.2 |" in block
     assert "| baseline TF-IDF + LR | 942 360 | 114.2 | 187.8 | - |" in block
-    assert "| 500 | 500.0 | 8.0 | 4.5 | 10.2 | 18.8 | 2 | 25.0 % |" in block
+    assert "| 500 | 500.0 | 8.0 | 4.5 | 10.2 | 18.8 | 2 | 25.0% |" in block
     assert "`report-x.json`" in block and "`9da8b5a`" in block and "`abcdef0`" in block
 
 
@@ -165,7 +165,7 @@ def test_replace_block_rejects_missing_markers() -> None:
 
 def test_check_passes_for_fresh_block_and_fails_on_edited_number(inputs: Any) -> None:
     block = render_block(*inputs, sources=SOURCES)
-    readme = f"{block}\nclean 3.5 %\n"
+    readme = f"{block}\nclean 3.5%\n"
     assert check(readme, *inputs, sources=SOURCES) == []
     tampered = readme.replace("114.2", "99.9")
     problems = check(tampered, *inputs, sources=SOURCES)
@@ -174,13 +174,13 @@ def test_check_passes_for_fresh_block_and_fails_on_edited_number(inputs: Any) ->
 
 def test_check_reports_number_without_source(inputs: Any) -> None:
     block = render_block(*inputs, sources=SOURCES)
-    problems = check(f"{block}\nthe model is 77.7 % accurate\n", *inputs, sources=SOURCES)
-    assert any("77.7 %" in p for p in problems)
+    problems = check(f"{block}\nthe model is 77.7% accurate\n", *inputs, sources=SOURCES)
+    assert any("77.7%" in p for p in problems)
 
 
 def test_check_ignores_fenced_code(inputs: Any) -> None:
     block = render_block(*inputs, sources=SOURCES)
-    readme = f'{block}\n```\n{{"insult": 0.0010166033}}\n```\n3.5 %\n'
+    readme = f'{block}\n```\n{{"insult": 0.0010166033}}\n```\n3.5%\n'
     assert check(readme, *inputs, sources=SOURCES) == []
 
 
@@ -188,6 +188,6 @@ def test_claims_come_from_the_reports(inputs: Any) -> None:
     report, intervals, baseline, rubert = copy.deepcopy(inputs)
     report["deobfuscator"]["clean_change_rate"] = 0.1
     result = claims(report, intervals, baseline, rubert)
-    assert result["clean_change_rate"] == "10.0 %"
-    assert result["http_shed_at_500"] == "25.0 %"
-    assert result["fpr_ooc_deobf"] == "1.25 %"
+    assert result["clean_change_rate"] == "10.0%"
+    assert result["http_shed_at_500"] == "25.0%"
+    assert result["fpr_ooc_deobf"] == "1.25%"

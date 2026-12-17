@@ -54,7 +54,7 @@ def _with_ci(value: float, ci: Sequence[float]) -> str:
 
 
 def _pct(value: float, digits: int) -> str:
-    return f"{100 * value:.{digits}f} %"
+    return f"{100 * value:.{digits}f}%"
 
 
 def _ms(value: float) -> str:

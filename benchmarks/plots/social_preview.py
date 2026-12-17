@@ -19,9 +19,9 @@ TITLE_COLOR = (240, 246, 252)
 SUBTITLE_COLOR = (201, 209, 217)
 MIN_CONTRAST = 4.5
 SIZE_LIMIT = 1_000_000
-TITLE_TOP = 214
-SUBTITLE_TOP = 330
-SUBTITLE_STEP = 46
+TITLE_TOP = 44
+SUBTITLE_TOP = 150
+SUBTITLE_STEP = 34
 
 Color = tuple[int, int, int]
 Box = tuple[float, float, float, float]
@@ -116,7 +116,7 @@ def main() -> None:
         card, ratios = render(
             background,
             ImageFont.truetype(str(args.font_bold), 84),
-            ImageFont.truetype(str(args.font_regular), 30),
+            ImageFont.truetype(str(args.font_regular), 24),
         )
     save_png(card, args.out)
     log.info("title contrast %.2f:1, subtitle contrast %.2f:1", *ratios)
