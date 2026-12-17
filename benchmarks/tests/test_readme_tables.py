@@ -122,6 +122,7 @@ def inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, 
         },
         "load": [
             stage("service_http", 100, 1.0, 0),
+            stage("service_http", 250, 2.0, 0),
             stage("service_http", 500, 8.0, 250),
             stage("ml_grpc_direct", 100, 1.0, 0),
             stage("ml_grpc_direct", 100, 8.0, 0),
@@ -186,4 +187,7 @@ def test_check_ignores_fenced_code(inputs: Any) -> None:
 def test_claims_come_from_the_reports(inputs: Any) -> None:
     report, intervals, baseline, rubert = copy.deepcopy(inputs)
     report["deobfuscator"]["clean_change_rate"] = 0.1
-    assert claims(report, intervals, baseline, rubert)["clean_change_rate"] == "10.0 %"
+    result = claims(report, intervals, baseline, rubert)
+    assert result["clean_change_rate"] == "10.0 %"
+    assert result["http_shed_at_500"] == "25.0 %"
+    assert result["fpr_ooc_deobf"] == "1.25 %"

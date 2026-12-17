@@ -354,7 +354,15 @@ def claims(report: Report, intervals: Report, baseline: Report, rubert: Report) 
         "fpr_clean_ooc": _pct(metrics[(bert, "clean", ALL)]["fpr_at_policy"], 2),
         "fpr_masks_ooc_deobf": _pct(metrics[(bert, "obfuscated_deobf", "masks")]["fpr_at_policy"], 2),
         "dictionary_holdout": _pct(report["profanity"]["by_family"]["holdout"]["deobf"], 1),
+        "recall_ooc_clean": _fmt(metrics[(bert, "clean", ALL)]["recall_at_policy"]),
+        "recall_ooc_raw": _fmt(metrics[(bert, "obfuscated_raw", ALL)]["recall_at_policy"]),
+        "recall_ooc_deobf": _fmt(metrics[(bert, "obfuscated_deobf", ALL)]["recall_at_policy"]),
+        "fpr_ooc_raw": _pct(metrics[(bert, "obfuscated_raw", ALL)]["fpr_at_policy"], 2),
+        "fpr_ooc_deobf": _pct(metrics[(bert, "obfuscated_deobf", ALL)]["fpr_at_policy"], 2),
     }
+    http = {s["target_rps"]: s for s in report["load"] if s["scenario"] == "service_http"}
+    out["http_p99_at_250"] = _ms(http[250]["latency_ms"]["p99"])
+    out["http_shed_at_500"] = _pct(http[500]["shed"] / http[500]["requests"], 1)
     for name, model in (("rubert", bert), ("tfidf", tfidf)):
         for condition in ("obfuscated_raw", "obfuscated_deobf"):
             out[f"pr_auc_macro_{name}_{condition}"] = _fmt(metrics[(model, condition, ALL)]["pr_auc_macro"])
