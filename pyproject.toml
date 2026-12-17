@@ -83,6 +83,8 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 "benchmarks/adversarial/perturb.py" = ["RUF001"]
 # Russian chart labels for docs/.
 "benchmarks/plots/render.py" = ["RUF001"]
+# Russian table captions for README.md.
+"benchmarks/plots/readme_tables.py" = ["RUF001"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["ml", "benchmarks"]

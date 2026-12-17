@@ -48,6 +48,7 @@ def interval_row(model: str, condition: str, family: str, policy: bool) -> dict[
 def stage(scenario: str, rps: int, batch: float, shed: int) -> dict[str, Any]:
     return {
         "scenario": scenario,
+        "model_id": BERT,
         "target_rps": rps,
         "achieved_rps": float(rps),
         "mean_batch_size": batch,
@@ -58,7 +59,7 @@ def stage(scenario: str, rps: int, batch: float, shed: int) -> dict[str, Any]:
     }
 
 
-def model_report(family: str, p99: float | None) -> dict[str, Any]:
+def model_report(family: str) -> dict[str, Any]:
     recall = {label: {"recall": 0.9, "ci95": [0.8, 0.95], "n_pos": 10, "n_neg": 90} for label in LABELS}
     pr_auc = {label: {"value": 0.8, "ci95": [0.7, 0.9], "n_pos": 10} for label in LABELS}
     pr_auc["macro"] = {"value": 0.85, "ci95": [0.8, 0.9], "n": 100}
@@ -72,7 +73,6 @@ def model_report(family: str, p99: float | None) -> dict[str, Any]:
             "recall_at_fpr": {"0.01": recall},
         },
         "inference_cpu_batch32": {"median_ms": 114.19, "p95_ms": 187.76},
-        "p99_grpc_ms": p99,
     }
 
 
@@ -128,7 +128,7 @@ def inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, 
         ],
     }
     intervals = {"quality": cis}
-    return report, intervals, model_report("tfidf_linear", None), model_report("rubert_tiny2", 10.263)
+    return report, intervals, model_report("tfidf_linear"), model_report("rubert_tiny2")
 
 
 def test_block_has_all_tables_and_sources(inputs: Any) -> None:
@@ -137,7 +137,8 @@ def test_block_has_all_tables_and_sources(inputs: Any) -> None:
     assert "| rubert-tiny2 | 29 194 707 |" in block
     assert "0.800 (0.700-0.900)" in block
     assert "114.2" in block and "187.8" in block
-    assert "10.3" in block
+    assert "| rubert-tiny2 | 29 194 707 | 114.2 | 187.8 | 10.2 |" in block
+    assert "| baseline TF-IDF + LR | 942 360 | 114.2 | 187.8 | - |" in block
     assert "| 500 | 500.0 | 8.0 | 4.5 | 10.2 | 18.8 | 2 | 25.0 % |" in block
     assert "`report-x.json`" in block and "`9da8b5a`" in block and "`abcdef0`" in block
 
@@ -150,10 +151,10 @@ def test_batch_one_only_in_grpc_table(inputs: Any) -> None:
 
 def test_replace_block_keeps_surrounding_text(inputs: Any) -> None:
     block = render_block(*inputs, sources=SOURCES)
-    text = f"before\n{START}\nold\n{END}\nafter\n"
+    text = f"before\n{START}\nSTALE\n{END}\nafter\n"
     result = replace_block(text, block)
     assert result.startswith("before\n") and result.endswith("\nafter\n")
-    assert "old" not in result
+    assert "STALE" not in result
 
 
 def test_replace_block_rejects_missing_markers() -> None:
