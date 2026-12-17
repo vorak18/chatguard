@@ -14,7 +14,9 @@ from benchmarks.plots.social_preview import (
 
 
 def font(size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.load_default(size)
+    loaded = ImageFont.load_default(size)
+    assert isinstance(loaded, ImageFont.FreeTypeFont)
+    return loaded
 
 
 def test_contrast_ratio_of_black_and_white_is_21() -> None:

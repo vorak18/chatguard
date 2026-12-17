@@ -25,6 +25,7 @@ dev = [
     "types-protobuf",
     "types-jsonschema",
     "matplotlib>=3.11.2",
+    "pillow",
 ]
 # What ml.server needs for the ONNX backend; the serving image installs only this group.
 serve = [
